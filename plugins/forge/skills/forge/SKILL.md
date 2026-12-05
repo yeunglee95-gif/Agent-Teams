@@ -13,7 +13,7 @@ Every build project keeps one board: `forge/forge.json` (the data, the one sourc
 
 - a milestone opens, closes or changes scope, including the deploy that closes one;
 - a decision is made (log it in the project's memory file first, then mirror it here with a `memory_ref` copied verbatim from that entry); a term defined by Jase, a spec or a ruling is a decision, and it goes in `glossary` the same turn;
-- something new needs Jase (it goes in `asks`; nothing waits on him that is not on the board);
+- something new needs Jase (it goes in `asks`; nothing waits on him that is not on the board). **Only what only Jase can decide is an ask:** an open decision ask carries `jase_only` with its category (`red`, `money`, `outward`, `irreversible`, `lowered-bar`, `reserved`) and a `because` of 20 words or fewer, and `check` fails one without it (contract 1.6, build spec 5.2). A reversible choice is never an ask: decide it under the app's rule for reversible choices, log it in the memory file, and add it to `decisions` with `by: "agent"` for Jase to overturn;
 - an ask closes (only Jase's reply or its firing default closes one; set `closed.by` accordingly, never anything else).
 
 **Live progress goes to the crew-progress status file, not the board.** A task finishing, a lane starting or a fix landing is read from `~/.claude/state/crew-progress/status.md` (written by the `crew-progress` plugin) and quoted in chat. Work rows, `last_shipped` and the usage log catch up at the board's next move, because step 1 walks every row.

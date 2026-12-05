@@ -1,5 +1,5 @@
 {
-  "forge": "1.4",
+  "forge": "1.6",
   "project": {
     "id": "example-app",
     "name": "Example App",
@@ -84,6 +84,7 @@
       "priority": "now",
       "why": "Every check passes. Pushing to main re-runs the gate and deploys M1.",
       "holds_up": "M1 going live",
+      "jase_only": { "category": "red", "because": "Pushing to main deploys M1 live, which only Jase approves." },
       "options": [
         {
           "label": "Proceed",
