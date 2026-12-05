@@ -3,6 +3,7 @@
 ## 0.4.2 (2026-12-05)
 
 - `design-handoff` States: every screen carries one Edge cases line, covering the longest real text in each language, what shows during a slow load and what shows when a field is missing (Jase, 2026-12-05, from OS Flow's research of Anthropic's design-handoff). The design-auditor's core checklist item 10 makes a screen without it a major finding, and checks the build against it.
+- Evals on 2026-12-05 (Claude Code 2.1.337, judge sonnet): `design-audit-planted`, `design-audit-taste-conflict` and `design-critique-planted` each 3 of 3.
 
 ## 0.4.1 (2026-11-22)
 
