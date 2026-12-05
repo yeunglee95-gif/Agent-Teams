@@ -1,5 +1,9 @@
 # design-team changelog
 
+## 0.4.2 (2026-12-05)
+
+- `design-handoff` States: every screen carries one Edge cases line, covering the longest real text in each language, what shows during a slow load and what shows when a field is missing (Jase, 2026-12-05, from OS Flow's research of Anthropic's design-handoff). The design-auditor's core checklist item 10 makes a screen without it a major finding, and checks the build against it.
+
 ## 0.4.1 (2026-11-22)
 
 - Two ideas from oil-oil/oil-ui at `eebeee4` (MIT), rewritten, no text copied (Jase, 2026-11-22). `design-critique`: after its first impressions and before the hand-off, the design-critic walks the running app blind, picks the main path itself and logs where it got stuck, took a wrong turn or hesitated (at most three findings), or writes `Walk: static only`. `design-handoff`: each screen's Purpose names its one main element and main action per key state, and how every other action is demoted.

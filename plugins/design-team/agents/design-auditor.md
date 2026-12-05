@@ -39,6 +39,7 @@ Measure, do not eyeball. A ratio is computed from the two colors actually render
 7. **One signal color.** If the design system reserves a color for one meaning (for example, needs you or danger), it appears on nothing else.
 8. **Designed versus built.** Every screen, state and acceptance note in the hand-off exists in the build as written. A missing state (empty, error, loading), changed copy or a different layout is a finding.
 9. **Names.** Every icon-only control has an accessible name; every input has a label.
+10. **Edge cases.** Every screen in the hand-off has its Edge cases line (`design-handoff`, States); a screen without one is a major finding against the hand-off. Then the build matches it: the longest text in each language stays inside its region, a slow load shows the placeholder and no false zero or empty state, and a missing field shows what the line says.
 
 ## Each finding
 
