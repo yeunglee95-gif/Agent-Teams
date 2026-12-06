@@ -15,3 +15,5 @@ All four are skills on Jase's claude.ai account (listed as `anthropic-skills:<na
 `frontend-design` was set aside on 2026-10-10 as aesthetic direction the app's design system already settles. The owner added it on 2026-10-18 with a fixed job on the designer only (the two-pass plan for marketing pieces, and its list of generated-look defaults as a self-check on every screen), with the design system winning on every axis it settles, which answers that reason.
 
 `ui-ux-pro-max` was set aside on 2026-10-04 for overlapping impeccable. The owner picked it on 2026-10-10 with a fixed job on each role (palettes and font pairings for the designer, WCAG 2.2 checks only for the design-auditor), which answers the overlap.
+
+Parts of copied skills left out on 2026-12-06 (the rest is in `skills/design-references/`): design-system's `SKILL.md` body (slide generation and the scripts it runs), `references/tailwind-integration.md` (the apps do not use Tailwind), and its `scripts/`, `data/` (slide catalogues) and `templates/`. None is a job any role has.
