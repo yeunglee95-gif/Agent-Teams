@@ -16,7 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 
-const RENDERER_VERSION = '1.6.1';
+const RENDERER_VERSION = '1.6.2';
 const MASTER_FILES = ['forge.html', 'forge.schema.json', 'forge.mjs'];
 const PLACEHOLDER = '<script type="application/json" id="forge-data"></script>';
 const MARK_START = '<!-- GENERATED:forge from forge/forge.json by forge/forge.mjs. Do not edit by hand. -->';
@@ -484,6 +484,29 @@ function plainAsk(a, i) {
   return out;
 }
 
+// Who decides (1.6, OS Flow brief 2026-11-29, Jase 2026-12-05): an open decision ask says why only Jase can decide it.
+// A 1.6 board fails without it; an older board warns, so its gate passes until it moves to 1.6.
+export const JASE_ONLY = ['red', 'money', 'outward', 'irreversible', 'lowered-bar', 'reserved'];
+export function whoDecides(d) {
+  const fails = [], warns = [];
+  const fv = /^1\.(\d+)$/.exec(String(d.forge || ''));
+  const minor = fv ? Number(fv[1]) : Infinity;
+  (d.asks || []).forEach((a, i) => {
+    if (!a || typeof a !== 'object') return;
+    const at = `$.asks[${i}] ${a.id}`;
+    if (a.jase_only && minor < 6) fails.push(`${at}.jase_only: needs contract 1.6 or later; set forge to "1.6" (this file says ${JSON.stringify(d.forge)}) and run update`);
+    if (a.closed || a.kind !== 'decision') return;
+    const j = a.jase_only;
+    if (!j || !JASE_ONLY.includes(j.category) || !(typeof j.because === 'string' && j.because.trim())) {
+      const msg = `${at}: open decision ask without jase_only {category, because}; say why only Jase can decide (${JASE_ONLY.join(', ')}), or decide it yourself and log it in decisions with by "agent"`;
+      (minor >= 6 ? fails : warns).push(msg);
+    } else if (words(j.because) > ASK_LIMITS.sentenceWords) warns.push(`${at}.jase_only.because: ${words(j.because)} words; say it in one sentence of ${ASK_LIMITS.sentenceWords} or fewer`);
+    const rec = (a.options || []).find((o) => o && o.recommended);
+    if (rec && rec.needs_jase === false) warns.push(`${at}: the recommended option needs no Jase; take it yourself, log it in decisions with by "agent" and remove the ask`);
+  });
+  return { fails, warns };
+}
+
 function cmdCheck(ctx) {
   const fails = [], warns = [];
   const { data, text, failures } = validate(ctx);
@@ -502,6 +525,8 @@ function cmdCheck(ctx) {
         }
       });
     }
+    const who = whoDecides(data);
+    fails.push(...who.fails); warns.push(...who.warns);
     for (const line of readBanned(ctx)) {
       const m = /^\/(.+)\/([a-z]*)$/.exec(line);
       let re;

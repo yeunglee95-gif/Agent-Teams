@@ -4,11 +4,12 @@ _The memory home for this repo. OS Flow reads it as Agent-Teams' memory (it is l
 
 ## Current State
 
-- **Versions:** dev-team 0.12.0, design-team 0.5.0, toolkit 0.6.1, forge 0.4.1, crew-progress 0.2.1, auto-handoff 0.8.6-fork.5, cache-tax 2.4.1 and filetree 0.8.3; dev-team evals recorded 2026-11-01 (PR #18: 61 of 66). Details are in each team's `CHANGELOG.md`.
+- **Versions:** dev-team 0.12.0, design-team 0.5.0, toolkit 0.6.1, forge 0.5.0, crew-progress 0.2.1, auto-handoff 0.8.6-fork.5, cache-tax 2.4.1 and filetree 0.8.3; dev-team evals recorded 2026-11-01 (PR #18: 61 of 66). Details are in each team's `CHANGELOG.md`.
 - **History before 2026-11-01:** decisions about this repo were logged in OS Flow's memory (repo yeunglee95-gif/OS-Flow), from the 2026-10-04 set-up entries in `ARCHIVE.md` § Decisions index to the later ones in `memory/team-and-m4.md` and `memory/forge-and-process.md`. They stay there; new decisions go below.
 
 ## Decisions
 
+- **2026-12-05 (Jase, from OS Flow's brief of 2026-11-29): a Forge decision ask says why only Jase can decide it, `jase_only` with a category, and `check` fails one without it on a 1.6 board (forge 0.5.0, contract 1.6).** Prose alone did not stop sessions asking Jase about reversible choices that were theirs; those now go in decisions with by "agent".
 - **2026-12-05 (Jase, from OS Flow's brief 5): the design team copies the parts its roles use from impeccable, ui-ux-pro-max and emil-design-eng into a `design-references` skill, with their licences (design-team 0.5.0).** As account skills they never loaded in cloud sessions; rejected dropping them from the roles, since all three are licensed for copying.
 - **2026-11-26 (Jase): credentials keep moving through Composio, created and delivered with no ask to Jase; a no-print shell pipe is allowed but not required, so it does not become a shared standard.** Deny rules on reading `.env`, `.env.*` and `.dev.vars` still stand where a project sets them (OS Flow first); rejected requiring the pipe, which would have made every Composio transfer wait on Jase.
 - **2026-11-26 (Jase): one model routing table joins the shared loop for every project: ChatGPT through Codex takes bounded lanes with named tests, mechanical fixes, docs, second-model reviews and the design critique, Claude keeps decisions, architecture and approval, and the Fable advisor runs only as a trial (dev-team 0.12.0, toolkit 0.6.1).** Each project had its own scheme (four in all, Training App's two rules contradicting each other) and only OS Flow and the Client Desk routed to ChatGPT; rejected the advisor as the router, since it only consults Claude models inside one session.

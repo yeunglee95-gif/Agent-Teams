@@ -1,4 +1,4 @@
-// Tests for the Forge's database store (contract 1.5, renderer 1.6.0): node --test forge.test.mjs
+// Tests for the Forge's database store (contract 1.5, renderer 1.6.0) and who decides (contract 1.6): node --test forge.test.mjs
 // The sync tests need nothing else; the renderer test needs Playwright and skips without it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { boardDocs, assembleBoard, planSync, recordVersions, liveRows, CHUNK_MAX } from './forge.mjs';
+import { boardDocs, assembleBoard, planSync, recordVersions, liveRows, whoDecides, CHUNK_MAX } from './forge.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const example = () => JSON.parse(fs.readFileSync(path.join(HERE, 'forge.example.json'), 'utf8'));
@@ -136,4 +136,46 @@ test('the renderer draws from the database when the board says store db, and fro
       await p.close();
     }
   } finally { await b.close(); }
+});
+
+test('who decides: a 1.6 board fails an open decision ask without jase_only, and an older board only warns', () => {
+  const d = example();
+  delete d.asks[0].jase_only;
+  const r16 = whoDecides(d);
+  assert.equal(r16.fails.length, 1);
+  assert.match(r16.fails[0], /a-001: open decision ask without jase_only/);
+  d.forge = '1.5';
+  const r15 = whoDecides(d);
+  assert.equal(r15.fails.length, 0);
+  assert.equal(r15.warns.length, 1);
+});
+
+test('who decides: a closed ask, an action and a look need no jase_only; a full one passes', () => {
+  const d = example();
+  assert.deepEqual(whoDecides(d), { fails: [], warns: [] });
+  d.asks.push({ id: 'a-900', title: 'Paste the key', kind: 'action', priority: 'soon', why: 'x', opened: '2026-12-05' });
+  d.asks.push({ id: 'a-901', title: 'Old pick', kind: 'decision', priority: 'later', why: 'x', opened: '2026-12-01', closed: { on: '2026-12-02', by: 'jase' } });
+  assert.deepEqual(whoDecides(d), { fails: [], warns: [] });
+});
+
+test('who decides: an unknown category or an empty because fails like a missing one', () => {
+  for (const j of [{ category: 'taste', because: 'x' }, { category: 'red', because: ' ' }]) {
+    const d = example(); d.asks[0].jase_only = j;
+    assert.equal(whoDecides(d).fails.length, 1, JSON.stringify(j));
+  }
+});
+
+test('who decides: warns on a long because and on a recommended option that needs no Jase', () => {
+  const d = example();
+  d.asks[0].jase_only.because = Array.from({ length: 25 }, () => 'word').join(' ') + '.';
+  d.asks[0].options.find((o) => o.recommended).needs_jase = false;
+  const r = whoDecides(d);
+  assert.equal(r.fails.length, 0);
+  assert.equal(r.warns.length, 2);
+  assert.ok(r.warns.some((w) => /recommended option needs no Jase/.test(w)));
+});
+
+test('who decides: jase_only on a board below 1.6 fails with the version to set', () => {
+  const d = example(); d.forge = '1.5';
+  assert.match(whoDecides(d).fails[0], /needs contract 1.6 or later/);
 });

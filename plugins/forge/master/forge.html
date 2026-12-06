@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- forge renderer 1.6.1 · master: Agent-Teams plugins/forge/master/forge.html · do not edit a copy; refresh it with `node forge/forge.mjs update` -->
+<!-- forge renderer 1.6.2 · master: Agent-Teams plugins/forge/master/forge.html · do not edit a copy; refresh it with `node forge/forge.mjs update` -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -662,7 +662,7 @@
       var opened = a.opened ? '<span><b>Opened:</b> ' + esc(a.opened) + ' (' + daysBetween(new Date(a.opened), now) + ' d)</span>' : '';
       return '<article class="ask" id="' + esc(a.id) + '"><div class="r1">' + mark('needs-you', 14) + '<h3><span class="aid">' + esc(a.id) + '</span>' + esc(a.title) + (overdue(a) ? '<span class="tag overdue">Overdue</span>' : '') + '</h3><span class="k">' + esc(KIND_LABEL[a.kind] || a.kind) + (a.priority ? ', answer ' + esc(a.priority) : '') + '</span></div>' +
         '<div class="body"><p class="why">' + inline(a.why) + '</p>' + todo + recoLine + why + def +
-        '<p class="meta"><span><b>Holds up:</b> ' + inline(a.holds_up || 'nothing') + '</span>' + opened + (g.where ? '<span><b>Where:</b> ' + esc(g.where) + '</span>' : '') + (g.checked ? '<span><b>Steps checked:</b> ' + esc(g.checked) + '</span>' : '') + (a.ref ? '<span><b>Detail:</b> <span class="mono">' + esc(a.ref) + '</span></span>' : '') + '</p></div></article>';
+        '<p class="meta">' + (a.jase_only && a.jase_only.because ? '<span><b>Why only you:</b> ' + inline(a.jase_only.because) + '</span>' : '') + '<span><b>Holds up:</b> ' + inline(a.holds_up || 'nothing') + '</span>' + opened + (g.where ? '<span><b>Where:</b> ' + esc(g.where) + '</span>' : '') + (g.checked ? '<span><b>Steps checked:</b> ' + esc(g.checked) + '</span>' : '') + (a.ref ? '<span><b>Detail:</b> <span class="mono">' + esc(a.ref) + '</span></span>' : '') + '</p></div></article>';
     }
     var TOP = 3, top = open.slice(0, TOP), rest = open.slice(TOP);
     var nOver = open.filter(overdue).length;

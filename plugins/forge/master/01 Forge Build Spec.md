@@ -52,7 +52,7 @@ Top level, in reading order:
 
 | Key | Holds | Notes |
 |---|---|---|
-| `forge` | contract version, `"1.4"` | the renderer refuses a major it does not know |
+| `forge` | contract version, `"1.6"` | the renderer refuses a major it does not know |
 | `project` | `id`, `name`, `business`, `repo`, `branch`, `lede`, `links{artifact, live, repo}`, and (1.4) `started`, `finish{target, previous[]}`, `last_shipped{what, on}` | `lede` is the one-paragraph "what this page is" under the title; the 1.4 fields feed the status panel, see 5.3b |
 | `updated`, `updated_by` | ISO timestamp with offset; the session or role that wrote it | the stamp shows its age; an unreadable value shows the stale banner |
 | `headline` | `now{code, name, note, rounds[]}` and up to three `tiles[{label, value, unit, note}]` | `now` heads the status panel, the tiles close it (1.4 retired the full-width strip) |
@@ -75,6 +75,8 @@ Every text field accepts a `_zh` twin. IDs are stable strings (`a-012`, `w-045`,
 
 Writing (Jase, 2026-11-20): every ask reads as a checklist in the caveman voice (toolkit plugin). `title` is the one thing to do in 10 words or fewer; `why` is at most two sentences; every English sentence in title, why, holds_up, recommendation, options, reasoning and guide steps is 20 words or fewer, with no em dash. Detail beyond that goes in `ref`. `check` warns on each breach. Renderer 1.5.0 shows every open ask's steps unfolded under What to do: a decision's options as step 1, a look's `names` as step 1, the guide's steps next, then a reply step linking `project.links.chat` unless the guide already ends there.
 
+Who decides (contract 1.6, OS Flow brief 2026-11-29, Jase 2026-12-05): an open `decision` ask carries `jase_only: {category, because}`. `category` is `red` (merge or push to main, live deploy, sharing), `money`, `outward` (a message, a public URL, a client, partner or factory commitment), `irreversible` (deletes or rewrites data people made), `lowered-bar` (a quality bar lowered, or a blocker or major carried) or `reserved` (a choice Jase named as his own, such as brand, market, pricing or spending limits); `because` is one sentence of 20 words or fewer, shown as Why only you. `check` fails a 1.6 board's open decision ask without it and warns on an older board; it warns when the recommended option says `needs_jase: false`, since the session can take that option and open no ask. A reversible choice goes in `decisions` with `by: "agent"`, never in `asks`.
+
 Rules: an ask with a `default` fires on `fires_on` unless Jase vetoes, except kinds the default may never carry (a public URL, an outbound message, money, a client, partner or factory commitment). `closed.by` is only `jase` or `default`; the gate fails on anything else. Open asks group by priority under headings and run in id order inside each group, with a Jump to row of every open id (renderer 1.5.1, Jase 2026-11-20); an overdue default keeps its tag and the banner rather than moving to the top. Closed asks stay in the file for 30 days, then move to `forge/archive/asks-YYYY.json`.
 
 ### 5.3 Work rows
@@ -95,7 +97,7 @@ This section is the one home for the glossary rules; the README, the `/forge` sk
 - `validate` fails on any of the above; `check` warns when a board has no glossary, and `init` starts every new board with `glossary: []`.
 - **Every Forge keeps one** (Jase, 2026-10-05). A term goes in the turn it is defined, and the project's specs, AGENTS.md and other files link to the Forge for it rather than restating it. Entries keep the author's order.
 
-Contract versions: 1.1 added `who`, ask `guide` and `links.chat`; there is no contract 1.2 (the 1.2.x releases changed the renderer only); 1.3 adds `glossary`; 1.4 adds the status and usage fields (5.3b); 1.5 adds `project.store` (5.3c).
+Contract versions: 1.1 added `who`, ask `guide` and `links.chat`; there is no contract 1.2 (the 1.2.x releases changed the renderer only); 1.3 adds `glossary`; 1.4 adds the status and usage fields (5.3b); 1.5 adds `project.store` (5.3c); 1.6 adds an ask's `jase_only` and an option's `needs_jase` (5.2).
 
 ### 5.3b Where the build is (status and usage fields, contract 1.4)
 

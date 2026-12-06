@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/yeunglee95-gif/Claude-OS/00_Resources/forge/forge.schema.json",
-  "title": "Forge contract 1.4",
+  "title": "Forge contract 1.6",
   "description": "One build board per project. Written by the project's cloud session, rendered by forge.html and later by the Forge page in OS Flow. Every text field may carry a Chinese twin with the suffix _zh.",
   "type": "object",
   "required": ["forge", "project", "updated", "updated_by", "headline", "asks", "milestones", "work", "decisions"],
@@ -81,7 +81,16 @@
           "why": { "type": "string" }, "why_zh": { "type": "string" },
           "holds_up": { "type": "string", "description": "What waits on this. 'Nothing' is a valid answer." }, "holds_up_zh": { "type": "string" },
           "options": { "type": "array", "items": { "type": "object", "required": ["label"], "additionalProperties": false,
-            "properties": { "label": { "type": "string" }, "label_zh": { "type": "string" }, "recommended": { "type": "boolean" }, "consequence": { "type": "string" }, "consequence_zh": { "type": "string" } } } },
+            "properties": { "label": { "type": "string" }, "label_zh": { "type": "string" }, "recommended": { "type": "boolean" }, "consequence": { "type": "string" }, "consequence_zh": { "type": "string" },
+              "needs_jase": { "type": "boolean", "description": "1.6: false when this option needs no Jase (no jase_only category applies), so the session could take it and open no ask. check warns when the recommended option says false." } } } },
+          "jase_only": {
+            "type": "object", "required": ["category", "because"], "additionalProperties": false,
+            "description": "1.6: why only Jase can decide this. Required on every open decision ask from contract 1.6 (build spec 5.2). A reversible choice is no ask: it goes in decisions with by agent.",
+            "properties": {
+              "category": { "type": "string", "enum": ["red", "money", "outward", "irreversible", "lowered-bar", "reserved"], "description": "red: merge or push to main, live deploy, sharing. money. outward: a message, a public URL, a client, partner or factory commitment. irreversible: deletes or rewrites data people made. lowered-bar: a quality bar lowered, or a blocker or major carried. reserved: a choice Jase named as his own (brand, market, pricing, spending limits)." },
+              "because": { "type": "string", "description": "One sentence of 20 words or fewer." }, "because_zh": { "type": "string" }
+            }
+          },
           "recommendation": { "type": "string" }, "recommendation_zh": { "type": "string" },
           "reasoning": { "type": "array", "items": { "type": "string" } },
           "names": { "type": "array", "items": { "type": "string" }, "description": "Tags, e.g. the three names to check." },

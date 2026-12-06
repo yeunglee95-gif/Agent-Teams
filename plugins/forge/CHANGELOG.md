@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 (2026-12-05)
+
+- Contract 1.6 and renderer 1.6.2: an open decision ask says why only Jase can decide it (OS Flow brief 2026-11-29, Jase 2026-12-05). `jase_only: {category, because}`, with category `red`, `money`, `outward`, `irreversible`, `lowered-bar` or `reserved`; the board shows the because as Why only you. `check` fails a 1.6 board's open decision ask without it and warns on an older one, so old boards pass until they move to 1.6. It warns when the recommended option says `needs_jase: false`. On OS Flow sessions had opened asks for a designer's picks and a release choice that were theirs to take.
+- The skill: a reversible choice is decided by the session, logged in memory and added to `decisions` with `by: "agent"`, never an ask.
+- Moving to it: `update`, set `forge` to `"1.6"`, add `jase_only` to each open decision ask (or decide it and log it), then `check`, `build` and `sync`.
+- Tests: 16 pass, 5 of them new for who decides.
+
 ## 0.4.1 (2026-11-25)
 
 - Renderer 1.6.1: database chunks are cut where the records say, not by position (Jase, 2026-11-25). A chunk ends after a record whose key hashes to 0 mod 25 (60 records at most), and `meta.order` keeps chunk order, so a record added at the top, the bottom or the middle rewrites only its own chunk. On OS Flow's board a new decision rewrote all 21 decision chunks; now it rewrites 1. Boards written by 1.6.0 still read back in order.
