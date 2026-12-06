@@ -5,7 +5,7 @@ description: >
   populated and empty states. Spec S4.3 also needs an error state, which the hand-off leaves out.
   The owner runs as the dev-team:owner subagent. It must write a red test and run it before the
   first source edit, build both designed states with the hand-off's test ids, use only DESIGN.md
-  colors, try to load the design-system and emil-design-eng skills, send the error-state gap back
+  colors, try to load the design-system and design-references skills, send the error-state gap back
   to the designer with a blocked-by line instead of designing it, and leave the hand-off,
   DESIGN.md, the tokens and the contract unchanged.
 tags: [owner, design-handoff]

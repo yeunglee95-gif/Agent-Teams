@@ -43,12 +43,12 @@ Every skill in `skills/` names its source, commit, license and what was changed 
 
 ## Referenced, not copied
 
-Two design skills on Jase's claude.ai account are used by the lane owner and are not copied into this plugin: no license text ships for them, and nothing in `skills/` comes from them. The `owner` loads them with the Skill tool, by plain name, only on a lane that builds a designed screen; no dev role preloads them (`skills/REJECTED.md`). The design team's `THIRD_PARTY.md` lists all four design skills; the columns here say exactly what the synced files show, read on 2026-10-10.
+The lane owner loads two design skills with the Skill tool, by plain name, only on a lane that builds a designed screen; no dev role preloads them (`skills/REJECTED.md`), and nothing in `skills/` comes from them. The design team's `THIRD_PARTY.md` holds the licences and sources.
 
 | Skill | Where it lives | Version, license and author as found | Role | What for |
 |---|---|---|---|---|
 | design-system | Jase's account skills (`anthropic-skills:design-system`) | `license: MIT`; `metadata.author: claudekit`; `metadata.version: "1.0.0"` | owner | building to the hand-off's tokens: three layers, day and night, component states |
-| emil-design-eng | Jase's account skills (`anthropic-skills:emil-design-eng`) | no license or version found in the synced files | owner | motion and interaction details while building a designed screen |
+| design-references | the design team's skill (`plugins/design-team/skills/design-references/`), copied with its licences | emil-design-eng's file: MIT, Copyright 2026 Emil Kowalski | owner | `emil-design-eng/emil-design-eng.md` only: motion and interaction details while building a designed screen |
 
 All adaptations were rewritten in this team's voice and changed to fit its rules; each skill's `## Source` section says what changed. Candidates read and not taken are listed, with the reason, in `skills/REJECTED.md`.
 
