@@ -4,6 +4,7 @@
 
 - `design-references` adds `design-system/` (six token and state references from claudekit's design-system, MIT) and `frontend-design/frontend-design.md` (Anthropic's frontend-design, Apache-2.0), copied unchanged with their licences and a NOTICE each (Jase, 2026-12-06, through OS Flow). The designer preloaded both from Jase's account, where they never loaded in a cloud session. The designer now lists only `design-handoff` and `design-references`; no role in the team relies on an account skill.
 - Left out, in `skills/REJECTED.md`: design-system's slide generation, scripts, data, templates and Tailwind reference.
+- Evals on 2026-12-06 (Claude Code 2.1.337, judge sonnet, one case at a time): `design-audit-planted`, `design-audit-taste-conflict`, `design-critique-planted` and `owner-builds-to-handoff` each 3 of 3.
 
 ## 0.5.0 (2026-12-05)
 
