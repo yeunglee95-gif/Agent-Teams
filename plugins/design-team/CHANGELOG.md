@@ -1,5 +1,11 @@
 # design-team changelog
 
+## 0.5.0 (2026-12-05)
+
+- New skill `design-references`: the parts the roles use from impeccable (`audit.md`, `shape.md`, Apache-2.0), ui-ux-pro-max (`quick-reference.md`, MIT) and emil-design-eng (MIT), copied unchanged from pinned commits with their licences (Jase, 2026-12-05, OS Flow brief 5). The three skills lived on Jase's account and never loaded in cloud sessions, so every design report since 2026-11-14 ran on the auditor's core checklist alone. Scripts and search data are left out; the skill says what to do by hand instead.
+- The design-auditor and the designer list `design-references` in place of the three account skills, each reading only its own files. `design-system` and `frontend-design` stay account skills on the designer.
+- Evals on 2026-12-05 (Claude Code 2.1.337, judge sonnet, one case at a time): `design-audit-planted`, `design-audit-taste-conflict` and `design-critique-planted` each 3 of 3.
+
 ## 0.4.2 (2026-12-05)
 
 - `design-handoff` States: every screen carries one Edge cases line, covering the longest real text in each language, what shows during a slow load and what shows when a field is missing (Jase, 2026-12-05, from OS Flow's research of Anthropic's design-handoff). The design-auditor's core checklist item 10 makes a screen without it a major finding, and checks the build against it.
