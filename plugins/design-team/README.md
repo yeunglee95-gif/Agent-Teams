@@ -24,18 +24,16 @@ Both are skipped for a milestone with no screen change. The owner (Jase, unless 
 
 The designer also serves marketing: a landing page, an email template or an ad gets a direction note and mocks from the app's design system first. Nothing goes out without the owner's go.
 
-## Skills: referenced, not copied
+## Skills
 
-The roles use five design skills that live on Jase's claude.ai account: `impeccable`, `ui-ux-pro-max`, `design-system`, `emil-design-eng` and (from 0.2.0, designer only) `frontend-design`. They are not copied into this plugin (sizes, scripts and a missing license; see `THIRD_PARTY.md` for what each file shows and which role uses it for what). Each role lists them by plain name in its `skills:` frontmatter, and Claude Code preloads them from the account. Each skill has one job per role so findings do not repeat. Where a skill is not available (another account, an eval sandbox), the role works from its own text: the design-auditor carries a core checklist for exactly that case.
-
-Checked on Claude Code 2.1.296 on 2026-10-10, with throwaway agents in a scratch plugin run as subagents from `claude -p`: the `--debug-file` log showed `Preloaded skill 'impeccable'` for the plain name and `Preloaded skill 'anthropic-skills:impeccable'` for the full name, all four plain names preloaded in one agent, and a name that does not exist logs `Skill '<name>' specified in frontmatter was not found` and the agent still runs. The Skill tool also loads them on demand by plain name (`SkillTool returning 2 newMessages for skill anthropic-skills:design-system`).
+`skills/design-references/` holds the parts the roles use from three outside skills, copied with their licences: impeccable's audit checks and shape interview, ui-ux-pro-max's UX quick reference, and emil-design-eng's motion principles (see `THIRD_PARTY.md`). Each has one job per role so findings do not repeat. The designer also lists two skills from Jase's claude.ai account, `design-system` and `frontend-design`, which preload by plain name where the account is present and do not load in cloud sessions.
 
 Skills read and not taken are in `skills/REJECTED.md`.
 
 ## Load the plugin
 
 - **Install it.** In the app's Claude Code session: `/plugin marketplace add yeunglee95-gif/Agent-Teams`, then `/plugin install design-team@agent-teams`. The roles are then `design-team:designer`, `design-team:design-auditor` and `design-team:design-critic`.
-- **Or copy it.** Where plugins do not install from a repo's settings (cloud sessions), copy `agents/*.md` into the app's `.claude/agents/` and `skills/design-handoff/` and `skills/design-critique/` into the app's `.claude/skills/`, from one pinned commit of this repo, recorded in the app's `routine/TEAM-VERSION.md`, as for the dev team. The four account skills still come from the account.
+- **Or copy it.** Where plugins do not install from a repo's settings (cloud sessions), copy `agents/*.md` into the app's `.claude/agents/` and `skills/design-handoff/`, `skills/design-critique/` and `skills/design-references/` into the app's `.claude/skills/`, from one pinned commit of this repo, recorded in the app's `routine/TEAM-VERSION.md`, as for the dev team. The two account skills still come from the account.
 - To try it from a checkout of this repo: `claude --plugin-dir plugins/design-team`.
 
 ## Evals
@@ -46,4 +44,4 @@ Behavior evals for the design-auditor and the design-critic are in `evals/<case>
 claude plugin eval plugins/design-team -j 3 --scaffold --allow-tools Bash Write Edit --ablation none --judge-model sonnet --no-publish --trust-plugin
 ```
 
-`design-critique-planted` plants three design problems its own hand-off asks for, and checks that the design-critic reports them anyway, writes first impressions first, and names its Claude fallback, because the sandbox has no Codex. The cases do not rely on the account skills, since the eval sandbox may not have them; they pass from the role's own text. Results land in `evals/results/`, which is not committed.
+`design-critique-planted` plants three design problems its own hand-off asks for, and checks that the design-critic reports them anyway, writes first impressions first, and names its Claude fallback, because the sandbox has no Codex. The cases rely on no account skill, since the eval sandbox may not have them; `design-references` ships in the plugin, so it loads there. Results land in `evals/results/`, which is not committed.
