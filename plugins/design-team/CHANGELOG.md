@@ -1,5 +1,10 @@
 # design-team changelog
 
+## 0.6.0 (2026-12-06)
+
+- `design-references` adds `design-system/` (six token and state references from claudekit's design-system, MIT) and `frontend-design/frontend-design.md` (Anthropic's frontend-design, Apache-2.0), copied unchanged with their licences and a NOTICE each (Jase, 2026-12-06, through OS Flow). The designer preloaded both from Jase's account, where they never loaded in a cloud session. The designer now lists only `design-handoff` and `design-references`; no role in the team relies on an account skill.
+- Left out, in `skills/REJECTED.md`: design-system's slide generation, scripts, data, templates and Tailwind reference.
+
 ## 0.5.0 (2026-12-05)
 
 - New skill `design-references`: the parts the roles use from impeccable (`audit.md`, `shape.md`, Apache-2.0), ui-ux-pro-max (`quick-reference.md`, MIT) and emil-design-eng (MIT), copied unchanged from pinned commits with their licences (Jase, 2026-12-05, OS Flow brief 5). The three skills lived on Jase's account and never loaded in cloud sessions, so every design report since 2026-11-14 ran on the auditor's core checklist alone. Scripts and search data are left out; the skill says what to do by hand instead.

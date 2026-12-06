@@ -26,14 +26,14 @@ The designer also serves marketing: a landing page, an email template or an ad g
 
 ## Skills
 
-`skills/design-references/` holds the parts the roles use from three outside skills, copied with their licences: impeccable's audit checks and shape interview, ui-ux-pro-max's UX quick reference, and emil-design-eng's motion principles (see `THIRD_PARTY.md`). Each has one job per role so findings do not repeat. The designer also lists two skills from Jase's claude.ai account, `design-system` and `frontend-design`, which preload by plain name where the account is present and do not load in cloud sessions.
+`skills/design-references/` holds the parts the roles use from five outside skills, copied with their licences: impeccable's audit checks and shape interview, ui-ux-pro-max's UX quick reference, emil-design-eng's motion principles, design-system's token and state references, and frontend-design (see `THIRD_PARTY.md`). Each has one job per role so findings do not repeat. No role relies on a skill from Jase's account, so every part loads in a cloud session.
 
 Skills read and not taken are in `skills/REJECTED.md`.
 
 ## Load the plugin
 
 - **Install it.** In the app's Claude Code session: `/plugin marketplace add yeunglee95-gif/Agent-Teams`, then `/plugin install design-team@agent-teams`. The roles are then `design-team:designer`, `design-team:design-auditor` and `design-team:design-critic`.
-- **Or copy it.** Where plugins do not install from a repo's settings (cloud sessions), copy `agents/*.md` into the app's `.claude/agents/` and `skills/design-handoff/`, `skills/design-critique/` and `skills/design-references/` into the app's `.claude/skills/`, from one pinned commit of this repo, recorded in the app's `routine/TEAM-VERSION.md`, as for the dev team. The two account skills still come from the account.
+- **Or copy it.** Where plugins do not install from a repo's settings (cloud sessions), copy `agents/*.md` into the app's `.claude/agents/` and `skills/design-handoff/`, `skills/design-critique/` and `skills/design-references/` into the app's `.claude/skills/`, from one pinned commit of this repo, recorded in the app's `routine/TEAM-VERSION.md`, as for the dev team.
 - To try it from a checkout of this repo: `claude --plugin-dir plugins/design-team`.
 
 ## Evals

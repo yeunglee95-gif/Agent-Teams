@@ -1,5 +1,9 @@
 # dev-team changelog
 
+## 0.12.2 (2026-12-06)
+
+- The lane owner loads one design skill, the design team's `design-references`, and reads its `design-system/` and `emil-design-eng/` files (design-team 0.6.0). design-system no longer comes from Jase's account, where it never loaded in a cloud session. The `owner-builds-to-handoff` grader for a `design-system` attempt is removed; the `design-references` attempt is still graded.
+
 ## 0.12.1 (2026-12-06)
 
 - The lane owner reads emil-design-eng from the design team's `design-references` skill (design-team 0.5.0) instead of Jase's account, where it never loaded in a cloud session (OS Flow, 2026-12-06). `design-system` stays an account skill. The `owner-builds-to-handoff` grader now looks for the `design-references` attempt.

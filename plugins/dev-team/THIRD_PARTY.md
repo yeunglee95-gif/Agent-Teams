@@ -41,14 +41,13 @@ Every skill in `skills/` names its source, commit, license and what was changed 
 | `agents/owner.md`, `agents/fixer.md` ("Simple and surgical") | forrestchang/andrej-karpathy-skills `skills/karpathy-guidelines/SKILL.md` (Simplicity First, Surgical Changes), itself derived from a post by Andrej Karpathy | 2c606141936f1eeef17fa3043a72095b4765b9c2 | MIT as stated in its README; no license file or copyright line ships, so only the idea is taken, rewritten in this team's words, with no text copied |
 | every skill's `description:` (when to use it, not what it does) | obra/superpowers `skills/writing-skills/SKILL.md` ("Rich Description Field") | bb92a77741419a4ab5f06e711a283343f1ada0c3 | MIT, Copyright (c) 2025 Jesse Vincent |
 
-## Referenced, not copied
+## Referenced from the design team
 
-The lane owner loads two design skills with the Skill tool, by plain name, only on a lane that builds a designed screen; no dev role preloads them (`skills/REJECTED.md`), and nothing in `skills/` comes from them. The design team's `THIRD_PARTY.md` holds the licences and sources.
+The lane owner loads the design team's `design-references` skill with the Skill tool, by plain name, only on a lane that builds a designed screen; no dev role preloads it (`skills/REJECTED.md`), and nothing in this plugin's `skills/` comes from it. The design team's `THIRD_PARTY.md` holds the licences and sources.
 
 | Skill | Where it lives | Version, license and author as found | Role | What for |
 |---|---|---|---|---|
-| design-system | Jase's account skills (`anthropic-skills:design-system`) | `license: MIT`; `metadata.author: claudekit`; `metadata.version: "1.0.0"` | owner | building to the hand-off's tokens: three layers, day and night, component states |
-| design-references | the design team's skill (`plugins/design-team/skills/design-references/`), copied with its licences | emil-design-eng's file: MIT, Copyright 2026 Emil Kowalski | owner | `emil-design-eng/emil-design-eng.md` only: motion and interaction details while building a designed screen |
+| design-references | the design team's skill (`plugins/design-team/skills/design-references/`), copied with its licences | `design-system/`: MIT, Copyright 2024 Next Level Builder (author claudekit); `emil-design-eng/`: MIT, Copyright 2026 Emil Kowalski | owner | `design-system/`: building to the hand-off's tokens (three layers, day and night, component states); `emil-design-eng/emil-design-eng.md`: motion and interaction details |
 
 All adaptations were rewritten in this team's voice and changed to fit its rules; each skill's `## Source` section says what changed. Candidates read and not taken are listed, with the reason, in `skills/REJECTED.md`.
 
