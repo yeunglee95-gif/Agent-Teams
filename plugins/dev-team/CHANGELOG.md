@@ -3,6 +3,7 @@
 ## 0.12.1 (2026-12-06)
 
 - The lane owner reads emil-design-eng from the design team's `design-references` skill (design-team 0.5.0) instead of Jase's account, where it never loaded in a cloud session (OS Flow, 2026-12-06). `design-system` stays an account skill. The `owner-builds-to-handoff` grader now looks for the `design-references` attempt.
+- Evals on 2026-12-06 (Claude Code 2.1.337, judge sonnet): `owner-builds-to-handoff` 3 of 3.
 
 
 
