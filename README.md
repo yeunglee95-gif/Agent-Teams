@@ -36,6 +36,7 @@ plugins/
 tools/install-plugins.sh           installs plugins from a local clone, reading the marketplace
 shelf/                             skills kept for a future need, never loaded (shelf/README.md)
 guides/                            setup guides for people, e.g. hardware-pc-setup.md (Antigravity, KiCad, Solid Edge)
+guides/capability-map.md           every job the businesses must do, who covers it, and the ranked gaps; build new teams against it
 ```
 
 ## The dev team
