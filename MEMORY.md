@@ -9,6 +9,7 @@ _The memory home for this repo. OS Flow reads it as Agent-Teams' memory (it is l
 
 ## Decisions
 
+- **2026-12-11 (Jase): hardware and firmware work runs in Google Antigravity on each person's Windows PC; software stays in Claude Code, and either side may orchestrate (guides/hardware-pc-setup.md).** KiCad, Solid Edge and USB devices live on the PC; the guide starts with plain KiCad files checked by kicad-cli, before any MCP server.
 - **2026-12-06 (Jase, through OS Flow): design-system and frontend-design join `design-references`, copied with their licences, so no design or dev role relies on an account skill (design-team 0.6.0, dev-team 0.12.2).** Account skills never load in cloud sessions; both licences (MIT, Apache-2.0) allow the copy.
 - **2026-12-05 (Jase, from OS Flow's brief of 2026-11-29): a Forge decision ask says why only Jase can decide it, `jase_only` with a category, and `check` fails one without it on a 1.6 board (forge 0.5.0, contract 1.6).** Prose alone did not stop sessions asking Jase about reversible choices that were theirs; those now go in decisions with by "agent".
 - **2026-12-05 (Jase, from OS Flow's brief 5): the design team copies the parts its roles use from impeccable, ui-ux-pro-max and emil-design-eng into a `design-references` skill, with their licences (design-team 0.5.0).** As account skills they never loaded in cloud sessions; rejected dropping them from the roles, since all three are licensed for copying.
