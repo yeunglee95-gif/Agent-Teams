@@ -1,6 +1,6 @@
 # Agent Teams
 
-Jase's agent teams and shared tools, in one private repo. Each team or tool is a Claude Code plugin with its own version, and the repo is a plugin marketplace that lists them: the dev team, the design team, the toolkit, the Forge and four mods. Why it is set up this way is recorded once, in OS Flow's `MEMORY.md` (repo yeunglee95-gif/os-flow, Decisions, 2026-10-04); this file does not restate it. Decisions from 2026-11-01 on are in this repo's `MEMORY.md`.
+Jase's agent teams and shared tools, in one private repo. Each team or tool is a Claude Code plugin with its own version, and the repo is a plugin marketplace that lists them: the dev team, the design team, the media team, the toolkit, the Forge and four mods. Why it is set up this way is recorded once, in OS Flow's `MEMORY.md` (repo yeunglee95-gif/os-flow, Decisions, 2026-10-04); this file does not restate it. Decisions from 2026-11-01 on are in this repo's `MEMORY.md`.
 
 ## Layout
 
@@ -27,12 +27,20 @@ plugins/
     evals/                         behavior evals for the design-auditor
     THIRD_PARTY.md                 the account skills it references, not copies
     README.md, CHANGELOG.md
+  media-team/
+    .claude-plugin/plugin.json     name and version
+    agents/                        scriptwriter, motion-designer, editor and media-reviewer
+    skills/media-references/       copied references (HyperFrames, ffmpeg-skill, GSAP, styles), sources.json
+    evals/                         behavior evals for the scriptwriter
+    THIRD_PARTY.md                 sources, licences and what was left out
+    README.md, CHANGELOG.md
   toolkit/                         general skills (watch, caveman, find-skills, decide, orchestrator)
   forge/
     skills/forge/                  the /forge skill
     master/                        the Forge's master renderer, contract, tool and build spec
   crew-progress/, auto-handoff/,   mods (hooks that change Claude Code itself); each keeps its
   cache-tax/, filetree/            LICENSE, THIRD_PARTY.md, README.md and CHANGELOG.md
+scripts/check-upstream.mjs         compares every copied third-party file with its upstream (never writes)
 tools/install-plugins.sh           installs plugins from a local clone, reading the marketplace
 shelf/                             skills kept for a future need, never loaded (shelf/README.md)
 ```
@@ -81,6 +89,10 @@ Run a mod's tests with `claude plugin test plugins/<mod>`.
 ## The design team
 
 Three roles (0.4.0): the `designer` extends the app's design system and writes the design hand-off the dev team builds from, and also sets visual direction for marketing pieces when asked; the `design-auditor` checks the build against the hand-off and the design system, read-only, with findings going to the dev team's fixer; the `design-critic` judges the design itself from screenshots, on ChatGPT `gpt-6.2-astra` through Codex on the owner's plan or on Claude when that route is not there. They run the dev team's Design stage and the design check in its Review stage. Five design skills on Jase's claude.ai account (`impeccable`, `ui-ux-pro-max`, `design-system`, `emil-design-eng`, `frontend-design`) are referenced by name, not copied; `plugins/design-team/THIRD_PARTY.md` records what each file shows and which role uses it for what. The app's own design system always wins over any skill's taste. How the team works and how to run its evals: `plugins/design-team/README.md`.
+
+## The media team
+
+Four roles (0.1.0) that make videos for anyone at Geniotek: the `scriptwriter` turns a topic and the project's records into a script with a hook, beats and a typed shot list, citing the record behind every product claim; the `motion-designer` builds motion graphics as HyperFrames compositions; the `editor` cuts talking-head and screen recordings for YouTube, Shorts and Reels with ffmpeg-skill's scripts and whisperX; the read-only `media-reviewer` checks each cut against the script, the brand file and the platform. **HyperFrames is the one engine**, run pinned with telemetry and auto-install off. Nothing is published without the owner's go. How it works, what each machine needs and how a non-Claude agent uses it: `plugins/media-team/README.md`.
 
 ## Add a new team
 

@@ -1,0 +1,68 @@
+{
+  "skill": "design-references",
+  "note": "Every file here is an unchanged copy of the upstream path at the pinned commit (SKILL.md, Source). scripts/check-upstream.mjs compares them with upstream.",
+  "sources": [
+    {
+      "name": "impeccable",
+      "repo": "https://github.com/pbakaus/impeccable",
+      "commit": "6c9c26fa99a6ab37e1547fa6fb393f51ceee853b",
+      "license": "Apache-2.0",
+      "local": "impeccable",
+      "license_file": { "upstream": "LICENSE", "local": "LICENSE" },
+      "files": [
+        { "upstream": "plugin/skills/impeccable/reference/audit.md", "local": "audit.md" },
+        { "upstream": "plugin/skills/impeccable/reference/shape.md", "local": "shape.md" },
+        { "upstream": "NOTICE.md", "local": "NOTICE.md" }
+      ]
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "d13dcbe5d2ebc8c31b9bc140614fe3ca55e2634f",
+      "license": "MIT",
+      "local": "ui-ux-pro-max",
+      "license_file": { "upstream": "LICENSE", "local": "LICENSE" },
+      "files": [
+        { "upstream": ".claude/skills/ui-ux-pro-max/references/quick-reference.md", "local": "quick-reference.md" }
+      ]
+    },
+    {
+      "name": "design-system (claudekit, in ui-ux-pro-max-skill)",
+      "repo": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+      "commit": "d13dcbe5d2ebc8c31b9bc140614fe3ca55e2634f",
+      "license": "MIT",
+      "local": "design-system",
+      "license_file": { "upstream": "LICENSE", "local": "LICENSE" },
+      "files": [
+        { "upstream": ".claude/skills/design-system/references/component-specs.md", "local": "component-specs.md" },
+        { "upstream": ".claude/skills/design-system/references/component-tokens.md", "local": "component-tokens.md" },
+        { "upstream": ".claude/skills/design-system/references/primitive-tokens.md", "local": "primitive-tokens.md" },
+        { "upstream": ".claude/skills/design-system/references/semantic-tokens.md", "local": "semantic-tokens.md" },
+        { "upstream": ".claude/skills/design-system/references/states-and-variants.md", "local": "states-and-variants.md" },
+        { "upstream": ".claude/skills/design-system/references/token-architecture.md", "local": "token-architecture.md" }
+      ]
+    },
+    {
+      "name": "frontend-design (anthropics/skills)",
+      "repo": "https://github.com/anthropics/skills",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "license": "Apache-2.0",
+      "local": "frontend-design",
+      "license_file": { "upstream": "skills/frontend-design/LICENSE.txt", "local": "LICENSE.txt" },
+      "files": [
+        { "upstream": "skills/frontend-design/SKILL.md", "local": "frontend-design.md" }
+      ]
+    },
+    {
+      "name": "emil-design-eng",
+      "repo": "https://github.com/emilkowalski/skills",
+      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "license": "MIT",
+      "local": "emil-design-eng",
+      "license_file": { "upstream": "LICENSE", "local": "LICENSE" },
+      "files": [
+        { "upstream": "skills/emil-design-eng/SKILL.md", "local": "emil-design-eng.md" }
+      ]
+    }
+  ]
+}
