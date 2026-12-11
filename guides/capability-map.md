@@ -74,7 +74,7 @@ The plan's second stage: a YouTube and Instagram channel documenting AI in hardw
 | Email capture and nurture | Gap: the Academy articles have no email capture (geniotek-os: `Marketing/MEMORY.md`); OPINE on Klaviyo | Manual | Capture plus `marketing:email-sequence` (gap 7) |
 | Paid ads | OPINE `marketing-analyst` weekly run (opine-os); `small-business:ad-manager`; Geniotek runs none | Agent-run with approval, OPINE analysis only | None until Kickstarter |
 | Performance reports | OPINE weekly analyst; Marketing-Dashboard (repo); `marketing:performance-report` | Agent-run, OPINE only | Same report for the channel (gap 6) |
-| Kickstarter campaign: page, reward tiers, pre-launch list, launch plan | Gap. Grids Lab is "preparing for Kickstarter" with no playbook on file (claude-os: `Grids Lab/MEMORY.md`) | Manual | Gap 8 |
+| Kickstarter campaign: page, reward tiers, pre-launch list, launch plan | Mostly a gap. Grids Lab has a `campaign-strategist` role and a launch-plan skeleton, every field still empty (claude-os: `Grids Lab/agents/campaign-strategist/`) | Manual | Gap 8 |
 | Ad and copy claims check | opine-os: `MEMORY.md` § CLAIMS, OPINE only | Agent-assisted | Same check for the product's claims |
 
 ## Sales and partnerships
@@ -159,7 +159,7 @@ Ranked by Jase's plan order: hardware learning first, the channel second, Kickst
 5. **Media team merged and working.** The channel cannot run without it. First step: finish `claude/media-team`, then script one episode from a real product repo's Forge.
 6. **Channel calendar and analytics.** Nothing plans posts or reads YouTube and Instagram numbers for the new channel. First step: reuse `small-business:social-content-engine` for the calendar and `marketing:performance-report` for a weekly read through Composio.
 7. **Audience capture.** A Kickstarter launch needs an email list built months ahead, and Geniotek's Academy captures none today. First step: a capture form on the channel's landing page and `marketing:email-sequence` for the welcome series.
-8. **Kickstarter campaign.** No playbook exists for the page, reward tiers, pre-launch or backer updates. First step: a campaign brief with `marketing:campaign-plan` and a page mock from `designer`; add roles only after the channel has an audience.
+8. **Kickstarter campaign.** Nothing filled in yet covers the page, reward tiers, pre-launch or backer updates. First step: lift Grids Lab's `campaign-strategist` role and launch-plan skeleton into a shared role, fill it with `marketing:campaign-plan` and a page mock from `designer`; add more roles only after the channel has an audience.
 9. **Product certification.** Radio, battery and safety marks decide the launch date and cost. First step: `operations:compliance-tracking` on the chosen product's markets, once its PRD exists.
 10. **Kickstarter costing and fulfillment.** Reward prices need landed cost, tooling and shipping before launch. First step: run the Landed Cost Model on the product's BOM, and use the OPINE `logistics` agent's method for fulfillment.
 11. **Finance numbers and a connected ledger.** Cash, burn and runway have been open since September, so no agent can answer "can we afford this". First step: connect the ledger through Composio and run `small-business:business-pulse` monthly.
