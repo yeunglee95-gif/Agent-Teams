@@ -43,6 +43,7 @@ plugins/
 scripts/check-upstream.mjs         compares every copied third-party file with its upstream (never writes)
 tools/install-plugins.sh           installs plugins from a local clone, reading the marketplace
 shelf/                             skills kept for a future need, never loaded (shelf/README.md)
+guides/                            setup guides for people, e.g. hardware-pc-setup.md (Antigravity, KiCad, Solid Edge)
 ```
 
 ## The dev team
