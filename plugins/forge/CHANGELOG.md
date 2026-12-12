@@ -5,10 +5,11 @@
 - Contract 1.7 and renderer 1.7.0: the board shows where each work row's code is, proven from git and the deploy runs (Jase 2026-12-12, OS Flow a-392). OS Flow called work done when it merged into a ground branch; 1,161 commits sat on ground A, never live, and the board could not show it.
 - A work row carries `merge_ref` (its branch, then the commit it merged as). `node forge/forge.mjs stages` writes `stage` (building, in-review, in-ground, on-main, live or unknown), `stage_checked` and `stage_note`, using `project.grounds` and `project.deploy`. Nothing is upgraded on assumption: without `gh` or deploy config an on-main row stays on-main with a note, and anything unproven is unknown with the reason. Rules in the build spec 5.3d.
 - `check` fails a done row whose stage is short of live, and a stage not written by `stages`. It warns on done rows with no proven stage and on an open row whose stage is over 7 days old. Boards below 1.7 are untouched.
-- The state table gets a List and By stage toggle on a 1.7 board: a kanban with one column per stage, stacked into one list on a phone.
+- The board is split into pages under a tab row: Needs you (with Where the build is), Kanban, Team, Milestones, Decisions and Words, so nothing waits far down one long scroll (Jase, 2026-12-12). Needs you opens first; the address keeps `#page`, so a reload or a shared link opens the same page, and an ask link opens Needs you at that ask. The tab row scrolls sideways on its own on a phone.
+- On a 1.7 board the Kanban page replaces the state table: the same work rows in one column per stage, with the area and urgent filters, each card showing its next step and open ask. Boards below 1.7 keep the state table on that page.
 - The skill: set `merge_ref` when a row's code is pushed and when it merges, run `stages` before `build` and `sync` at each move, never write a stage by hand, and mark a row done only when it is live.
 - Moving to it: `update`, set `forge` to `"1.7"`, add `project.grounds` and `project.deploy`, give open rows their `merge_ref`, then `stages`, `check`, `build` and `sync`.
-- Tests: 23 pass, 7 of them new for stages, including one on a real temporary git repo and a render of the kanban.
+- Tests: 23 pass, 7 of them new for stages, including one on a real temporary git repo and a render of the pages and kanban at 1280px and 390px.
 
 ## 0.5.0 (2026-12-05)
 

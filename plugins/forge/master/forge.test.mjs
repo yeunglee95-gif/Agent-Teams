@@ -333,7 +333,7 @@ test('stages check: a board below 1.7 fails on a stage field and is otherwise un
   assert.ok(stageRules(e).fails.some((f) => /w-005.*stage_checked/.test(f)), 'a stage without stage_checked was not written by stages');
 });
 
-test('the renderer shows a 1.7 board as a kanban by stage, for embedded and database boards', async (t) => {
+test('the renderer splits the board into pages and draws a 1.7 board\'s work as a kanban, for embedded and database boards', async (t) => {
   let chromium;
   try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch { t.skip('playwright not installed'); return; }
   const html = fs.readFileSync(path.join(HERE, 'forge.html'), 'utf8');
@@ -354,10 +354,15 @@ test('the renderer shows a 1.7 board as a kanban by stage, for embedded and data
         const p = await b.newPage({ viewport: { width, height: 900 } });
         const errs = []; p.on('pageerror', (e) => errs.push(e.message));
         await p.goto('file://' + path.join(dir, f));
-        await p.waitForSelector('#st', { timeout: 5000 });
-        assert.equal(await p.isVisible('table.state'), true, 'the list shows first');
-        await p.click('button[data-view="stage"]');
-        assert.equal(await p.isVisible('table.state'), false, `${f}: the list hides`);
+        await p.waitForSelector('.tabs', { timeout: 5000 });
+        assert.deepEqual(await p.$$eval('.tabs a', (as) => as.map((a) => a.dataset.page)), ['needs-you', 'work', 'team', 'milestones', 'decisions'].concat((d.glossary || []).length ? ['words'] : []));
+        assert.equal(await p.$eval('.tabs a[aria-current="page"]', (a) => a.dataset.page), 'needs-you', `${f}: Needs you opens first`);
+        assert.equal(await p.isVisible('#needs'), true);
+        assert.equal(await p.isVisible('#st'), false, `${f}: one page at a time`);
+        await p.click('.tabs a[data-page="work"]');
+        assert.equal(await p.isVisible('#needs'), false);
+        assert.equal(new URL(p.url()).hash, '#work', `${f}: the URL remembers the page`);
+        assert.equal(await p.$('table.state'), null, `${f}: the kanban replaces the list`);
         const cols = await p.$$eval('.kanban .kcol', (cs) => cs.map((c) => ({ stage: c.dataset.stage, ids: [...c.querySelectorAll('.kcard')].map((k) => k.dataset.id) })));
         assert.deepEqual(cols.map((c) => c.stage), ['building', 'in-review', 'in-ground', 'on-main', 'live', 'unknown']);
         for (const c of cols) for (const id of c.ids) assert.equal(want(d.work.find((w) => w.id === id)), c.stage, `${f}: ${id} in ${c.stage}`);
@@ -365,8 +370,16 @@ test('the renderer shows a 1.7 board as a kanban by stage, for embedded and data
         for (const s of ['in-review', 'in-ground', 'on-main', 'live', 'unknown']) assert.ok(cols.find((c) => c.stage === s).ids.length, `${f}: the example fills ${s}`);
         const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         assert.ok(over <= 0, `${f} at ${width}px: no sideways scroll (${over}px)`);
-        await p.click('button[data-view="list"]');
-        assert.equal(await p.isVisible('table.state'), true);
+        await p.reload();
+        await p.waitForSelector('.tabs', { timeout: 5000 });
+        assert.equal(await p.isVisible('#st'), true, `${f}: a reload stays on the page`);
+        await p.click('.tabs a[data-page="decisions"]');
+        assert.equal(await p.isVisible('#dec'), true);
+        if (d.asks.some((a) => !a.closed)) {
+          const id = d.asks.find((a) => !a.closed).id;
+          await p.evaluate((h) => { location.hash = h; }, id);
+          await p.waitForFunction((h) => { const t = document.getElementById(h); return t && t.offsetParent !== null; }, id, { timeout: 2000 });
+        }
         assert.deepEqual(errs, [], f);
         await p.close();
       }
@@ -376,9 +389,11 @@ test('the renderer shows a 1.7 board as a kanban by stage, for embedded and data
     delete old.project.grounds; delete old.project.deploy;
     fs.writeFileSync(path.join(dir, 'old.html'), html.replace(PH, PH.replace('></script>', `>${JSON.stringify(old)}</script>`)));
     const p = await b.newPage();
-    await p.goto('file://' + path.join(dir, 'old.html'));
-    await p.waitForSelector('#st', { timeout: 5000 });
-    assert.equal(await p.$('button[data-view="stage"]'), null, 'a board below 1.7 has no stage toggle');
+    await p.goto('file://' + path.join(dir, 'old.html') + '#work');
+    await p.waitForSelector('#st', { state: 'visible', timeout: 5000 });
+    assert.equal(await p.$eval('.tabs a[data-page="work"]', (a) => a.textContent), 'State table');
+    assert.equal(await p.isVisible('table.state'), true, 'a board below 1.7 keeps the state table');
+    assert.equal(await p.$('.kanban'), null);
     await p.close();
   } finally { await b.close(); }
 });

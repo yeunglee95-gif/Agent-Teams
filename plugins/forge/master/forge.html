@@ -370,9 +370,21 @@
   table.state .bandtag { display: inline-block; font-size: 12px; color: var(--ink-3); background: var(--panel-2); border-radius: 9999px; padding: 0 8px; margin-left: 6px; vertical-align: 1px; }
   table.state .ref { display: block; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); margin-top: 4px; overflow-wrap: anywhere; }
 
-  /* By stage (1.7): a kanban of work rows by where their code is. Six columns on a wide screen, three below 1000px, one stacked list on a phone. */
-  .views { display: inline-flex; gap: 4px; margin-left: auto; }
-  .panel > header .views + .count { margin-left: 4px; }
+  /* Pages (1.7): one section per page under a tab row, so nothing waits far down a long scroll. The row scrolls sideways on its own on a phone; the page never does. */
+  .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; padding: 2px; margin: 0 -2px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs a { flex: none; display: inline-flex; gap: 6px; align-items: center; padding: 6px 13px; border-radius: 9999px; font-size: 14px; color: var(--ink-2); text-decoration: none; white-space: nowrap; transition: transform 160ms var(--ease); }
+  .tabs a:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) { .tabs a:hover { background: var(--panel-2); color: var(--ink); } }
+  .tabs a[aria-current="page"] { background: var(--ink); color: var(--ground); }
+  .tabs .n { font-size: 12.5px; font-weight: 600; }
+  .tabs .n.hot { color: var(--hold-ink); }
+  .tabs a[aria-current="page"] .n.hot { color: var(--hold); }
+  .page { display: grid; gap: 34px; min-width: 0; }
+
+  /* Kanban (1.7): the work rows by where their code is, in place of the state table's list. Six columns on a wide screen, three below 1000px, one stacked list on a phone. */
+  .kcard .knext { font-size: 12.5px; color: var(--ink-2); overflow-wrap: anywhere; }
+  .kcard .knext a { font-weight: 600; }
   .kanban { display: grid; gap: 10px; }
   .kcols { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: start; }
   .kcol { background: var(--panel-2); border-radius: var(--r-card); padding: 10px; display: grid; gap: 8px; min-width: 0; align-content: start; }
@@ -649,6 +661,14 @@
         '<details class="about"><summary>' + CHEV + '<span>About this board</span></summary><div class="about-body">' + (p.eyebrow ? '<p class="stamp">' + esc(p.eyebrow) + '</p>' : '') + '<p class="lede">' + inline(p.lede) + '</p>' + (stamps ? '<div class="stamp">' + stamps + '</div>' : '') + '</div></details>' +
       '</section>'));
 
+    // Pages (renderer 1.7.0, Jase 2026-12-12): each section on its own page under a tab row; Needs you opens first and the URL remembers the page.
+    var staged = /^1\.(\d+)$/.test(String(d.forge || '')) && +String(d.forge).split('.')[1] >= 7;
+    var gloss = (d.glossary || []).filter(function (g) { return g && g.term; });
+    var PAGES = [['needs-you', 'Needs you'], ['work', staged ? 'Kanban' : 'State table'], ['team', 'Team'], ['milestones', 'Milestones'], ['decisions', 'Decisions']].concat(gloss.length ? [['words', 'Words']] : []);
+    app.appendChild(el('<nav class="tabs" aria-label="Pages">' + PAGES.map(function (pg) { return '<a href="#' + pg[0] + '" data-page="' + pg[0] + '">' + esc(pg[1]) + (pg[0] === 'needs-you' && open.length ? '<span class="n hot">' + open.length + '</span>' : '') + '</a>'; }).join('') + '</nav>'));
+    var pageEls = {};
+    PAGES.forEach(function (pg) { var dv = document.createElement('div'); dv.className = 'page hidden'; dv.id = 'page-' + pg[0]; dv.setAttribute('aria-label', pg[1]); pageEls[pg[0]] = app.appendChild(dv); });
+
     // Needs you
     function askArticle(a) {
       // Every open ask reads as a short checklist (renderer 1.5.0, Jase 2026-11-20): one plain line on why,
@@ -709,10 +729,10 @@
     var work = (d.work || []).slice();
     function spot(a, b) { if (!!a.spotlight !== !!b.spotlight) return a.spotlight ? -1 : 1; return byOrder(a, b); }
     var running = work.filter(function (w) { return w.state === 'running'; }).sort(spot);
-    app.appendChild(el('<div class="cols">' + needsHtml + statusPanel(d, work, open, today0, now) + '</div>'));
+    pageEls['needs-you'].appendChild(el('<div class="cols">' + needsHtml + statusPanel(d, work, open, today0, now) + '</div>'));
 
     // Team room, full width: a grid of desk cards (who.role matched to the desk's role)
-    app.appendChild(el(crewSection(d.team || [], running)));
+    pageEls.team.appendChild(el(crewSection(d.team || [], running)));
 
     // Milestones
     var ms = d.milestones || [];
@@ -721,27 +741,27 @@
     var rail = ms.map(function (m) { return '<li class="ms ' + esc(m.state) + '"><span class="node">' + esc(m.code.replace(/^M(?=\d)/, '')) + '</span><span class="t">' + esc(m.name) + '</span><span class="s">' + esc(m.label && m.label.length > LABEL_MAX ? (STATE_LABEL[m.state] || m.state) : stateText(m.state, m.label)) + '</span></li>'; }).join('');
     var detail = ms.map(function (m) { return '<div class="row"><span class="code">' + esc(m.code) + '</span><span class="name">' + esc(m.name) + '</span>' + pill(m.state, m.label) + '<span class="exit">' + inline(m.exit) + (m.note ? ' ' + inline(m.note) : '') + (m.closed_on && (m.label || '').indexOf(m.closed_on.slice(5)) < 0 ? ' <span>Closed ' + esc(m.closed_on) + '</span>' : '') + '</span></div>'; }).join('');
     var msNow = ms.filter(function (m) { return m.state === 'running'; }).map(function (m) { return m.code; }).join(', ');
-    app.appendChild(el('<section class="panel" aria-labelledby="ms"><header><h2 id="ms">Milestones</h2>' + (msNow ? '<span class="count">' + esc(msNow) + ' running</span>' : '') + '</header><p class="sub">Each one closes on a test you could watch happen.</p><ol class="rail" style="--node-col:' + Math.ceil(nodeCol) + 'px">' + rail + '</ol><div class="ms-detail">' + detail + '</div></section>'));
+    pageEls.milestones.appendChild(el('<section class="panel" aria-labelledby="ms"><header><h2 id="ms">Milestones</h2>' + (msNow ? '<span class="count">' + esc(msNow) + ' running</span>' : '') + '</header><p class="sub">Each one closes on a test you could watch happen.</p><ol class="rail" style="--node-col:' + Math.ceil(nodeCol) + 'px">' + rail + '</ol><div class="ms-detail">' + detail + '</div></section>'));
 
     // Lined up after, derived from work
     var queuedAll = work.filter(function (w) { return w.state === 'queued' || w.state === 'needs-you'; }).sort(function (a, b) { if (!!a.spotlight !== !!b.spotlight) return a.spotlight ? -1 : 1; if ((a.state === 'needs-you') !== (b.state === 'needs-you')) return a.state === 'needs-you' ? -1 : 1; return byOrder(a, b); });
     var queued = queuedAll.slice(0, 6);
     function qli(w) { return '<li>' + mark(w.state, 14) + '<span class="q"><span class="aid">' + esc(w.id) + '</span>' + esc(w.title) + whoChip(w) + (w.state === 'needs-you' ? pill('needs-you', w.label || 'Your call') : '') + '</span>' + (w.next ? '<span class="qd">' + inline(w.next) + '</span>' : '') + '</li>'; }
-    app.appendChild(el('<section class="panel" aria-labelledby="next"><header><h2 id="next">Lined up after</h2><span class="count">' + queuedAll.length + ' lined up</span></header>' + (queued.length ? '<ol class="queue">' + queued.map(qli).join('') + (queuedAll.length > 6 ? '<li><span></span><span class="more">+ ' + (queuedAll.length - 6) + ' more in the state table</span></li>' : '') + '</ol>' : '<p class="empty">Nothing queued.</p>') + '</section>'));
+    pageEls.team.appendChild(el('<section class="panel" aria-labelledby="next"><header><h2 id="next">Lined up after</h2><span class="count">' + queuedAll.length + ' lined up</span></header>' + (queued.length ? '<ol class="queue">' + queued.map(qli).join('') + (queuedAll.length > 6 ? '<li><span></span><span class="more">+ ' + (queuedAll.length - 6) + ' more on the <a href="#work">' + (staged ? 'Kanban' : 'State table') + '</a> page</span></li>' : '') + '</ol>' : '<p class="empty">Nothing queued.</p>') + '</section>'));
 
     // State table
-    renderTable(app, work, asks, d.forge);
+    renderTable(pageEls.work, work, asks, staged);
 
     // Goal
     if (d.goal && d.goal.vision) {
       var checks = (d.goal.checks || []).map(function (c) { return '<li><span class="c">' + esc(c.title) + '</span>' + pill(c.state, c.label) + (c.note ? '<span class="cd">' + inline(c.note) + '</span>' : '') + '</li>'; }).join('');
-      app.appendChild(el('<section class="panel" aria-labelledby="goal"><header><h2 id="goal">The end goal</h2></header><p class="sub">What done looks like, and what you\'ll see.</p><p class="vision">' + inline(d.goal.vision) + '</p>' + (checks ? '<ul class="checks">' + checks + '</ul>' : '') + '</section>'));
+      pageEls.milestones.appendChild(el('<section class="panel" aria-labelledby="goal"><header><h2 id="goal">The end goal</h2></header><p class="sub">What done looks like, and what you\'ll see.</p><p class="vision">' + inline(d.goal.vision) + '</p>' + (checks ? '<ul class="checks">' + checks + '</ul>' : '') + '</section>'));
     }
 
     // Progress
     if ((d.progress || []).length) {
       var bars = d.progress.map(function (b, i, arr) { var pct = b.max ? Math.round(100 * b.value / b.max) : 0; return '<div class="bar ' + (i === arr.length - 1 ? 'last' : '') + '"><span class="lab">' + esc(b.label) + '</span><div class="track"><div class="fill" style="width:' + pct + '%"></div></div><span class="n">' + esc(b.value) + ' / ' + esc(b.max) + '</span></div>'; }).join('');
-      app.appendChild(el('<section class="panel" aria-labelledby="prog"><header><h2 id="prog">Progress</h2></header>' + (d.progress[d.progress.length - 1].note ? '<p class="sub">' + inline(d.progress[d.progress.length - 1].note) + '</p>' : '') + '<div class="bars">' + bars + '</div></section>'));
+      pageEls.milestones.appendChild(el('<section class="panel" aria-labelledby="prog"><header><h2 id="prog">Progress</h2></header>' + (d.progress[d.progress.length - 1].note ? '<p class="sub">' + inline(d.progress[d.progress.length - 1].note) + '</p>' : '') + '<div class="bars">' + bars + '</div></section>'));
     }
 
     // Decisions
@@ -749,10 +769,31 @@
     function decLi(x) { return '<li><time>' + esc(x.date) + '</time><span><b>' + esc(x.title) + '</b><span class="by">' + (x.by === 'jase' ? 'Jase' : 'agent') + '</span>' + (x.detail ? ' ' + inline(x.detail) : '') + '</span></li>'; }
     var first = dec.slice(0, 20), older = dec.slice(20);
     var sec = el('<section class="panel" aria-labelledby="dec"><header><h2 id="dec">Recent decisions</h2><span class="count">' + dec.length + '</span></header><p class="sub">Yours, plus the ones the build made that you should know about. MEMORY.md is the log; this mirrors it.</p><ul class="log">' + first.map(decLi).join('') + '</ul>' + (older.length ? '<button class="showall" type="button">Show ' + older.length + ' older</button><ul class="log hidden">' + older.map(decLi).join('') + '</ul>' : '') + '</section>');
-    app.appendChild(sec);
-    function reveal(id) { var t = id && document.getElementById(id); if (!t) return; var dt = t.closest('details'); if (dt) dt.open = true; t.scrollIntoView({ block: 'start' }); }
-    app.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; var a = e.target.closest('a[href^="#a-"]'); if (!a) return; e.preventDefault(); reveal(a.getAttribute('href').slice(1)); history.replaceState(null, '', a.getAttribute('href')); });
-    if (/^#a-/.test(location.hash)) reveal(location.hash.slice(1));
+    pageEls.decisions.appendChild(sec);
+    // An ask link opens Needs you, then the ask's fold, and scrolls to it.
+    function reveal(id) { var t = id && document.getElementById(id); if (!t) return; var pg = t.closest('.page'); if (pg) showPage(pg.id.slice(5)); var dt = t.closest('details'); if (dt) dt.open = true; t.scrollIntoView({ block: 'start' }); }
+    function setHash(h) { try { history.replaceState(null, '', h); } catch (err) { /* a sandboxed frame: the page still switches */ } }
+    function showPage(id) {
+      if (!pageEls[id]) id = 'needs-you';
+      pageNow = id;
+      Object.keys(pageEls).forEach(function (k) { pageEls[k].classList.toggle('hidden', k !== id); });
+      app.querySelectorAll('.tabs a').forEach(function (a) { if (a.dataset.page === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    }
+    showPageNow = showPage;
+    app.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      var a = e.target.closest('a[href^="#"]'); if (!a) return;
+      var h = a.getAttribute('href');
+      if (/^#a-/.test(h)) { e.preventDefault(); reveal(h.slice(1)); setHash(h); return; }
+      if (pageEls[h.slice(1)]) {
+        e.preventDefault(); showPage(h.slice(1)); setHash(h);
+        var tabs = app.querySelector('.tabs'); if (tabs.getBoundingClientRect().top < 0) tabs.scrollIntoView({ block: 'start' });
+        var tab = tabs.querySelector('[aria-current]'); if (tab && tab.scrollIntoView) tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    });
+    var h0 = location.hash.slice(1);
+    showPage(pageEls[h0] ? h0 : pageNow);
+    if (/^a-/.test(h0)) reveal(h0);
     // The Answer button opens the build chat and also copies its link: inside the artifact viewer the new tab is sandboxed and claude.ai may not load there.
     app.addEventListener('click', function (e) {
       var a = e.target.closest('a.cbtn'); if (!a) return;
@@ -768,14 +809,13 @@
     var btn = app.querySelector('.showall'); if (btn) btn.addEventListener('click', function () { btn.nextElementSibling.classList.remove('hidden'); btn.remove(); });
 
     // Words we use (contract 1.3): the project's terms, as written. Other files link here instead of restating them.
-    var gloss = (d.glossary || []).filter(function (g) { return g && g.term; });
     if (gloss.length) {
       var gRows = gloss.map(function (g) {
         return '<tr><th scope="row" class="term">' + esc(g.term) + '</th><td class="means">' + inline(g.means) + '</td>' +
           '<td class="ex" data-label="Example">' + (g.example ? inline(g.example) : '') + '</td>' +
           '<td class="not" data-label="Not to be confused with">' + (g.not ? inline(g.not) : '') + '</td></tr>';
       }).join('');
-      app.appendChild(el('<section class="panel" aria-labelledby="words"><header><h2 id="words">Words we use</h2><span class="count">' + gloss.length + (gloss.length === 1 ? ' term' : ' terms') + '</span></header><p class="sub">What each word means in this project. This is its one home: other files link here rather than restating it.</p>' +
+      pageEls.words.appendChild(el('<section class="panel" aria-labelledby="words-h"><header><h2 id="words-h">Words we use</h2><span class="count">' + gloss.length + (gloss.length === 1 ? ' term' : ' terms') + '</span></header><p class="sub">What each word means in this project. This is its one home: other files link here rather than restating it.</p>' +
         '<table class="gloss"><thead><tr><th scope="col">Term</th><th scope="col">Means</th><th scope="col">Example</th><th scope="col">Not to be confused with</th></tr></thead><tbody>' + gRows + '</tbody></table></section>'));
     }
 
@@ -995,7 +1035,9 @@
   var STAGE_LABEL = { building: 'Building', 'in-review': 'In review', 'in-ground': 'In a ground', 'on-main': 'On main', live: 'Live', unknown: 'Unknown' };
   var STAGE_HINT = { building: 'No branch or commit yet', 'in-review': 'Pushed, not merged anywhere', 'in-ground': 'In an integration branch, not main', 'on-main': 'On main, not deployed yet', live: 'In the newest production deploy', unknown: 'Not proven; the note says why' };
   var KCAP = 8;
-  var viewPref = null;
+  // The open page survives a redraw (a database board draws again on every change); the address bar's #page wins on load and on back/forward.
+  var pageNow = 'needs-you', showPageNow = null;
+  window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (!showPageNow) return; if (/^a-/.test(h)) { var t = document.getElementById(h); if (t) { var dt = t.closest('details'); if (dt) dt.open = true; showPageNow('needs-you'); t.scrollIntoView({ block: 'start' }); } } else if (h) showPageNow(h); });
   function stageOf(w) { return STAGE_LABEL[w.stage] ? w.stage : (!w.merge_ref && w.state !== 'done' ? 'building' : 'unknown'); }
   function shortRef(r) { r = String(r || ''); return /^[0-9a-f]{40}$/i.test(r) ? r.slice(0, 7) : r; }
   function checkedAgo(iso) {
@@ -1003,27 +1045,28 @@
     var m = Math.max(0, Math.round((Date.now() - t) / 60000));
     return 'checked ' + (m < 60 ? (m < 2 ? 'just now' : m + ' min ago') : m < 2880 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago');
   }
-  function kanbanHtml(work) {
+  function kanbanHtml(work, askById) {
     var cols = {}; STAGE_ORDER.forEach(function (s) { cols[s] = []; });
     work.forEach(function (w) { cols[stageOf(w)].push(w); });
     function rank(w) { return w.state === 'done' ? 1 : 0; }
-    return '<div class="kanban hidden"><p class="sub">Where each row\'s code is, proven by <code>forge.mjs stages</code> from git and the deploy runs. A row is done only when it is live.</p><div class="kcols">' +
+    return '<div class="kcols">' +
       STAGE_ORDER.map(function (s) {
         var list = cols[s].slice().sort(function (a, b) { var ca = a.closed_on || '', cb = b.closed_on || ''; return rank(a) - rank(b) || (ca < cb ? 1 : ca > cb ? -1 : byOrder(a, b)); });
         var cards = list.map(function (w, i) {
+          var a = w.ask && askById[w.ask] && !askById[w.ask].closed ? askById[w.ask] : null;
+          var nx = w.state !== 'done' && (w.next || a) ? '<span class="knext">' + inline(w.next || '') + (a ? ' <a href="#' + esc(a.id) + '">' + esc(a.id) + '</a>' : '') + '</span>' : '';
           var meta = [whoChip(w), w.area ? '<span>' + esc(w.area) + '</span>' : '', w.merge_ref ? '<code title="' + esc(w.merge_ref) + '">' + esc(shortRef(w.merge_ref)) + '</code>' : '', w.merge_ref ? '<span>' + esc(checkedAgo(w.stage_checked)) + '</span>' : ''].filter(Boolean).join('');
           return '<li class="kcard' + (i >= KCAP ? ' hidden' : '') + '" data-id="' + esc(w.id) + '"><span class="kt">' + mark(w.state, 12) + '<span><span class="aid">' + esc(w.id) + '</span>' + esc(w.title) + '</span></span>' +
             (w.state === 'done' && s !== 'live' ? '<span class="tag overdue">Marked done, not live</span>' : '') +
-            (meta ? '<span class="km">' + meta + '</span>' : '') + (w.stage_note && s !== 'live' ? '<span class="kn">' + inline(w.stage_note) + '</span>' : '') + '</li>';
+            (meta ? '<span class="km">' + meta + '</span>' : '') + nx + (w.stage_note && s !== 'live' ? '<span class="kn">' + inline(w.stage_note) + '</span>' : '') + '</li>';
         }).join('');
         return '<section class="kcol' + (list.length ? '' : ' empty') + '" data-stage="' + s + '" aria-label="' + esc(STAGE_LABEL[s]) + '"><header><h3>' + esc(STAGE_LABEL[s]) + '</h3><span class="n">' + list.length + '</span></header><p class="kh">' + esc(STAGE_HINT[s]) + '</p>' +
           (list.length ? '<ol class="kcards">' + cards + '</ol>' + (list.length > KCAP ? '<button class="kmore" type="button">Show ' + (list.length - KCAP) + ' more</button>' : '') : '<p class="none">None</p>') + '</section>';
-      }).join('') + '</div></div>';
+      }).join('') + '</div>';
   }
 
-  function renderTable(app, work, asks, forgeV) {
-    var fv = /^1\.(\d+)$/.exec(String(forgeV || ''));
-    var staged = !!fv && +fv[1] >= 7;
+  // On a 1.7 board the work page is the kanban, with the area and urgent filters; below 1.7 there are no stages, so it stays the state table.
+  function renderTable(app, work, asks, staged) {
     var askById = {}; (asks || []).forEach(function (a) { askById[a.id] = a; });
     var areas = []; work.forEach(function (w) { if (w.area && areas.indexOf(w.area) < 0) areas.push(w.area); });
     work.forEach(function (w) { if (!w.band) w.band = 'unbanded'; });
@@ -1032,16 +1075,18 @@
     var openCount = work.length - counts.done;
     var state = { status: 'open', area: 'all', urgent: false, sort: 'priority' };
 
-    var sec = el('<section class="panel" aria-labelledby="st"><header><h2 id="st">State table</h2>' + (staged ? '<div class="views chips" role="group" aria-label="View"><button class="chip" type="button" data-view="list" aria-pressed="true">List</button><button class="chip" type="button" data-view="stage" aria-pressed="false">By stage</button></div>' : '') + '<span class="count">' + work.length + ' items</span></header><p class="sub">Every piece of work, grouped by band. The Team room and Lined up after are drawn from these rows.</p>' +
+    var areaChips = areas.length ? '<div class="chips" data-f="area" role="group" aria-label="Area"><button class="chip" type="button" data-v="all">Any area</button>' + areas.map(function (a) { return '<button class="chip" type="button" data-v="' + esc(a) + '">' + esc(a) + '</button>'; }).join('') + '</div>' : '';
+    var urgentChip = '<div class="chips" data-f="urgent" role="group" aria-label="Urgent only"><button class="chip" type="button" data-v="urgent">Urgent<span class="n">' + work.filter(function (w) { return w.urgent; }).length + '</span></button></div>';
+    if (staged) return renderKanban(app, work, askById, areaChips, urgentChip);
+    var sec = el('<section class="panel" aria-labelledby="st"><header><h2 id="st">State table</h2><span class="count">' + work.length + ' items</span></header><p class="sub">Every piece of work, grouped by band. The Team room and Lined up after are drawn from these rows.</p>' +
       '<div class="filters"><div class="chips" data-f="status" role="group" aria-label="Status">' +
         '<button class="chip" type="button" data-v="open">Open<span class="n">' + openCount + '</span></button>' +
         STATES.map(function (s) { return '<button class="chip" type="button" data-v="' + s + '">' + mark(s, 12) + esc(STATE_LABEL[s]) + '<span class="n">' + counts[s] + '</span></button>'; }).join('') +
         '<button class="chip" type="button" data-v="all">All<span class="n">' + work.length + '</span></button></div>' +
-      (areas.length ? '<div class="chips" data-f="area" role="group" aria-label="Area"><button class="chip" type="button" data-v="all">Any area</button>' + areas.map(function (a) { return '<button class="chip" type="button" data-v="' + esc(a) + '">' + esc(a) + '</button>'; }).join('') + '</div>' : '') +
-      '<div class="chips" data-f="urgent" role="group" aria-label="Urgent only"><button class="chip" type="button" data-v="urgent">Urgent<span class="n">' + work.filter(function (w) { return w.urgent; }).length + '</span></button></div>' +
+      areaChips + urgentChip +
       '<label>Sort <select><option value="priority">by priority</option><option value="band">by band</option><option value="written">as written</option></select></label>' +
       '<span class="count" aria-live="polite"></span></div>' +
-      '<table class="state" role="table"><thead><tr><th>Work</th><th>State</th><th>Next</th></tr></thead><tbody></tbody></table>' + (staged ? kanbanHtml(work) : '') + '</section>');
+      '<table class="state" role="table"><thead><tr><th>Work</th><th>State</th><th>Next</th></tr></thead><tbody></tbody></table></section>');
     app.appendChild(sec);
     var root = app.lastElementChild;
     var tbody = root.querySelector('tbody'), count = root.querySelector('.filters .count');
@@ -1087,27 +1132,31 @@
     });
     root.querySelector('select').addEventListener('change', function (e) { state.sort = e.target.value; draw(); });
     draw();
-    if (!staged) return;
-    // The view survives a redraw (a database board draws again on every change) and, where storage works, a reload.
-    if (viewPref == null) { try { viewPref = localStorage.getItem('forge-view'); } catch (e) { viewPref = null; } }
-    function setView(v) {
-      viewPref = v === 'stage' ? 'stage' : 'list';
-      var k = viewPref === 'stage';
-      root.querySelector('.filters').classList.toggle('hidden', k);
-      root.querySelector('table.state').classList.toggle('hidden', k);
-      root.querySelector('.kanban').classList.toggle('hidden', !k);
-      root.querySelectorAll('.views .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.view === viewPref)); });
+  }
+
+  function renderKanban(app, work, askById, areaChips, urgentChip) {
+    var state = { area: 'all', urgent: false };
+    app.appendChild(el('<section class="panel" aria-labelledby="st"><header><h2 id="st">Work by stage</h2><span class="count">' + work.length + ' items</span></header><p class="sub">Every piece of work, in the column of where its code is, proven by <code>forge.mjs stages</code> from git and the deploy runs. A row is done only when it is live. The Team room and Lined up after are drawn from these rows.</p>' +
+      ((areaChips || urgentChip) ? '<div class="filters">' + areaChips + urgentChip + '<span class="count" aria-live="polite"></span></div>' : '') +
+      '<div class="kanban"></div></section>'));
+    var root = app.lastElementChild, board = root.querySelector('.kanban'), count = root.querySelector('.filters .count');
+    function draw() {
+      var rows = work.filter(function (w) { return (state.area === 'all' || w.area === state.area) && (!state.urgent || w.urgent); });
+      board.innerHTML = kanbanHtml(rows, askById);
+      count.textContent = rows.length + ' of ' + work.length + ' shown';
+      root.querySelectorAll('.chips[data-f="area"] .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.v === state.area)); });
+      root.querySelectorAll('.chips[data-f="urgent"] .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(state.urgent)); });
     }
-    root.querySelector('.views').addEventListener('click', function (e) {
+    root.querySelector('.filters').addEventListener('click', function (e) {
       var c = e.target.closest('.chip'); if (!c) return;
-      setView(c.dataset.view);
-      try { localStorage.setItem('forge-view', viewPref); } catch (err) { /* storage blocked: the choice lasts this visit */ }
+      if (c.parentNode.dataset.f === 'area') state.area = c.dataset.v; else state.urgent = !state.urgent;
+      draw();
     });
-    root.querySelector('.kanban').addEventListener('click', function (e) {
+    board.addEventListener('click', function (e) {
       var b = e.target.closest('.kmore'); if (!b) return;
       b.parentNode.querySelectorAll('.kcard.hidden').forEach(function (c) { c.classList.remove('hidden'); }); b.remove();
     });
-    setView(viewPref);
+    draw();
   }
 
   load(function (err, data) {
