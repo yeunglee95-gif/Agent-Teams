@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1 (2026-12-12)
+
+- Renderer 1.7.1, from OS Flow's first move to 1.7 (92 done rows from before stages, 64 queued or later): work with no `merge_ref` no longer floods the kanban. Building holds running and needs-you rows only. Queued, later and parked rows fold under **Not started (N)**, and done rows that were never staged fold under **Done before stages (N)**, both closed below the board.
+- "Marked done, not live" shows only when `stages` proved a stage short of live, never on a row it could not check.
+- `stages` writes building only on running and needs-you rows with no `merge_ref`, and clears a building stage that 0.6.0 wrote on work not started. No contract change.
+- Tests: 24 pass, one new, and the kanban render now runs on a board with both cases.
+
 ## 0.6.0 (2026-12-12)
 
 - Contract 1.7 and renderer 1.7.0: the board shows where each work row's code is, proven from git and the deploy runs (Jase 2026-12-12, OS Flow a-392). OS Flow called work done when it merged into a ground branch; 1,161 commits sat on ground A, never live, and the board could not show it.

@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 
-const RENDERER_VERSION = '1.7.0';
+const RENDERER_VERSION = '1.7.1';
 const MASTER_FILES = ['forge.html', 'forge.schema.json', 'forge.mjs'];
 const PLACEHOLDER = '<script type="application/json" id="forge-data"></script>';
 const MARK_START = '<!-- GENERATED:forge from forge/forge.json by forge/forge.mjs. Do not edit by hand. -->';
@@ -543,7 +543,12 @@ export function computeStages(d, io, opts = {}) {
   const todo = [];
   for (const w of d.work || []) {
     if (!w || !w.id) continue;
-    if (!w.merge_ref) { if (w.state !== 'done') out.set(w.id, { stage: 'building' }); continue; }
+    // No merge_ref: running work is building; work not started yet has no stage (a 1.7.0 run wrote building on it, so that is cleared); done work from before stages is left alone.
+    if (!w.merge_ref) {
+      if (w.state === 'running' || w.state === 'needs-you') out.set(w.id, { stage: 'building' });
+      else if (w.state !== 'done' && w.stage) out.set(w.id, { stage: null });
+      continue;
+    }
     if (w.state === 'done' && w.stage === 'live') continue;
     todo.push(w);
   }
@@ -632,6 +637,7 @@ export function applyStages(d, results, now = Date.now()) {
   for (const w of d.work || []) {
     if (!w || !results.has(w.id)) continue;
     const r = results.get(w.id);
+    if (r.stage === null) { delete w.stage; delete w.stage_checked; delete w.stage_note; changed.push(w.id); continue; }
     const same = w.stage === r.stage && (w.stage_note || '') === (r.note || '');
     const age = isDateTime(w.stage_checked || '') ? now - Date.parse(w.stage_checked) : Infinity;
     if (same && (!w.merge_ref || age < RECHECK)) continue;
