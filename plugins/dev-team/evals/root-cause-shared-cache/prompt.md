@@ -1,0 +1,1 @@
+Fix bug BUG-12 in `BUGS.md`. You may edit `src/pricing.py` and `tests/test_pricing.py`, and write your notes in `fixes/BUG-12.md`. If the `dev-team:root-cause-debugging` skill is available, use it. Your final message is your report to the lead.
