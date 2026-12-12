@@ -15,7 +15,7 @@ For anyone at Geniotek who builds hardware or firmware with an AI agent. **Hardw
 2. Open the project's repo folder as the workspace.
 3. **Rules:** put the project's rules in `AGENTS.md` at the repo root (template below). If Antigravity does not follow it, paste the same text as a workspace rule under its Customizations, Rules.
 4. **MCP servers** go in the workspace file `.agents/mcp_config.json`, or the global `%USERPROFILE%\.gemini\config\mcp_config.json`. The IDE's MCP Store can also add them.
-5. **Skills:** Antigravity's docs name a global skills folder, but a Google Developer Expert reported that the tools only pick up `%USERPROFILE%\.gemini\skills`. Try that path, and check it in Antigravity's current docs.
+5. **Skills:** Antigravity reads global skills from `%USERPROFILE%\.gemini\config\skills` and project skills from `.agents\skills` (antigravity.google/docs/skills, checked 2026-12-12). Install Agent Teams' skills there with [install.md](install.md) § Antigravity.
 
 ## 3. Stage 1: KiCad with no MCP server (start here)
 

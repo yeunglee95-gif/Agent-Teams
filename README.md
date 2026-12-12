@@ -34,16 +34,18 @@ plugins/
     evals/                         behavior evals for the scriptwriter
     THIRD_PARTY.md                 sources, licences and what was left out
     README.md, CHANGELOG.md
-  toolkit/                         general skills (watch, caveman, find-skills, decide, orchestrator)
+  toolkit/                         the front door (team-guide and its generated catalog.md) and general skills
   forge/
     skills/forge/                  the /forge skill
     master/                        the Forge's master renderer, contract, tool and build spec
   crew-progress/, auto-handoff/,   mods (hooks that change Claude Code itself); each keeps its
   cache-tax/, filetree/            LICENSE, THIRD_PARTY.md, README.md and CHANGELOG.md
 scripts/check-upstream.mjs         compares every copied third-party file with its upstream (never writes)
+scripts/build-catalog.mjs          writes team-guide's catalog.md from the plugins; --check fails when it is stale
 tools/install-plugins.sh           installs plugins from a local clone, reading the marketplace
+tools/install-skills.sh, .ps1      copies the skills into Antigravity's or Codex's skills folder
 shelf/                             skills kept for a future need, never loaded (shelf/README.md)
-guides/                            setup guides for people, e.g. hardware-pc-setup.md (Antigravity, KiCad, Solid Edge)
+guides/                            guides for people: install.md (Claude, Codex, Antigravity, ChatGPT), hardware-pc-setup.md
 ```
 
 ## The dev team
@@ -99,12 +101,13 @@ Four roles (0.1.0) that make videos for anyone at Geniotek: the `scriptwriter` t
 
 1. Make `plugins/<team>/` with `.claude-plugin/plugin.json` (name and version 0.1.0), `agents/`, `skills/` if the roles need any, and `CHANGELOG.md`. A skill adapted from a published source records its source, commit, license and changes in its own `## Source` section and in `THIRD_PARTY.md`, with the license text in `licenses/`. A skill the team writes says "Written by this team" in its `## Source` section. A skill used from Jase's account without copying it goes in a "Referenced, not copied" table in `THIRD_PARTY.md`.
 2. Add the team to the `plugins` list in `.claude-plugin/marketplace.json`, with `source` set to `./plugins/<team>`. The name there matches the name in `plugin.json`.
-3. Run `claude plugin validate .` and commit.
+3. Run `node scripts/build-catalog.mjs` (after any new or changed role or skill too), then `claude plugin validate .`, and commit.
 
 Do not make a team's folder until the team has roles in it.
 
 ## How an app uses a team
 
+- **People install it** in their own AI tool with [guides/install.md](guides/install.md).
 - **Install it.** In the app's Claude Code session: `/plugin marketplace add yeunglee95-gif/Agent-Teams`, then `/plugin install dev-team@agent-teams` (and `/plugin install design-team@agent-teams` for an app with screens). The Forge and the mods install the same way, by name. From a local clone, for example in a cloud setup script, `bash tools/install-plugins.sh [names]` installs every plugin the marketplace lists, or only the ones named.
 - **Or copy it.** Cloud sessions do not install plugins from a repo's settings, so there copy `plugins/dev-team/agents/*.md` into the app's `.claude/agents/` and `plugins/dev-team/skills/*` into the app's `.claude/skills/`, from one pinned commit of this repo, and record that commit in the app's `routine/TEAM-VERSION.md`. Copy `licenses/`, `THIRD_PARTY.md` and `workflows/` alongside, into `.claude/agent-teams/`, and name `.claude/agent-teams/workflows/milestone-loop.md` in the app's `AGENTS.md` as the copy of the loop page.
 

@@ -1,11 +1,13 @@
 {
   "name": "toolkit",
-  "version": "0.6.1",
-  "description": "General-purpose skills any team or app can use: watch a video in detail (frames plus transcript), find and install skills from the open skills ecosystem, caveman voice for terse replies, browser automation via agent-browser (Chrome-based), headless browser automation via obscura (no Chrome needed) decide, which weighs a choice the way the project's owner does, from principles and overrides the project keeps, and orchestrator, which makes a project's main chat start, answer, merge and close a worker per task. Third-party skills are kept unmodified apart from a Source section.",
+  "version": "0.7.0",
+  "description": "The front door and general-purpose skills any team or app can use: team-guide, which asks what someone is working on and picks the right Agent Teams team or skill; watch a video in detail (frames plus transcript); find and install skills from the open skills ecosystem; caveman voice for terse replies; browser automation via agent-browser (Chrome-based) and obscura (headless, no Chrome); decide, which weighs a choice the way the project's owner does; and orchestrator, which makes a project's main chat start, answer, merge and close a worker per task. Third-party skills are kept unmodified apart from a Source section.",
   "author": {
     "name": "Jase"
   },
   "keywords": [
+    "team-guide",
+    "front-door",
     "toolkit",
     "video",
     "watch",
