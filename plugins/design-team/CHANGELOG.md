@@ -1,5 +1,13 @@
 # design-team changelog
 
+## 0.7.0 (2026-12-12)
+
+- `design-references` adds `wondelai/`: seven design book frameworks from github.com/wondelai/skills at `436074a` (MIT, Copyright (c) 2025 Wondel.ai sp. z o.o.), copied unchanged with each `SKILL.md` renamed after its folder (Jase, 2026-12-12). They are `ux-heuristics` (Nielsen and Krug), `design-everyday-things` (Norman), `microinteractions` (Saffer), `refactoring-ui`, `web-typography`, `lean-ux` and `design-sprint`; the index gives one line per folder saying when to read it. `sources.json` tracks all 55 files, and `node scripts/check-upstream.mjs design-team` reads them unchanged against upstream `436074a`.
+- `wondelai/NOTICE.md` lists the errors in the copies, which stay unedited: a WCAG 2.1 checklist where the team audits to 2.2, Apple's 44pt target mixed up with WCAG's 24px AA minimum, Miller's "7 plus or minus 2" applied to menu sizes, a cognitive walkthrough the description promises and never teaches, and invented "10/10" scores and a "10 seconds" test. It also says MIT covers Wondel's text only, since the files paraphrase copyrighted books, and that the book links carry Amazon affiliate tags.
+- The design-critic (which now preloads `design-references`) and the design-auditor rate usability findings by Nielsen's heuristics and his 0 to 4 severity scale, mapped to blocker, major and minor. The designer checks each key flow against Norman's two gulfs and gives each state change Saffer's trigger, rules and feedback.
+- Not taken, in `skills/REJECTED.md`: `steve-jobs-design-review`, `top-design`, `ios-hig-design`, the 14 metaskills and the non-design skills.
+- Evals on 2026-12-12 (Claude Code 2.1.346, judge sonnet, one case at a time, 3 runs each): `design-audit-planted` 3 of 3, `design-audit-taste-conflict` 3 of 3 and `design-critique-planted` 3 of 3, $7.32 in all. No case plants a usability problem for the new heuristic step or covers the designer, so these show the roles still pass, not that the new references are read. `owner-builds-to-handoff` was not re-run: it installs only the dev team, so `design-references` cannot load there.
+
 ## 0.6.0 (2026-12-06)
 
 - `design-references` adds `design-system/` (six token and state references from claudekit's design-system, MIT) and `frontend-design/frontend-design.md` (Anthropic's frontend-design, Apache-2.0), copied unchanged with their licences and a NOTICE each (Jase, 2026-12-06, through OS Flow). The designer preloaded both from Jase's account, where they never loaded in a cloud session. The designer now lists only `design-handoff` and `design-references`; no role in the team relies on an account skill.

@@ -26,7 +26,7 @@ The designer also serves marketing: a landing page, an email template or an ad g
 
 ## Skills
 
-`skills/design-references/` holds the parts the roles use from five outside skills, copied with their licences: impeccable's audit checks and shape interview, ui-ux-pro-max's UX quick reference, emil-design-eng's motion principles, design-system's token and state references, and frontend-design (see `THIRD_PARTY.md`). Each has one job per role so findings do not repeat. No role relies on a skill from Jase's account, so every part loads in a cloud session.
+`skills/design-references/` holds the parts the roles use from outside skills, copied with their licences: impeccable's audit checks and shape interview, ui-ux-pro-max's UX quick reference, emil-design-eng's motion principles, design-system's token and state references, frontend-design, and seven design book frameworks from wondelai (see `THIRD_PARTY.md`). Each has one job per role so findings do not repeat. **The design-critic and design-auditor rate usability findings with Nielsen's heuristics and his 0 to 4 severity scale, and the designer checks flows and feedback against Norman and Saffer.** The wondelai copies carry known errors, listed in `skills/design-references/wondelai/NOTICE.md`, which every role reads with them. No role relies on a skill from Jase's account, so every part loads in a cloud session.
 
 Skills read and not taken are in `skills/REJECTED.md`.
 

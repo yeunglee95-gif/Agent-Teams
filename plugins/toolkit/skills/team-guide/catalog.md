@@ -39,9 +39,9 @@ The shared core dev team: architect, owner, fixer, gate-runner, reviewer, spec-a
 - `verify-before-done`: Use before saying anything is done, fixed, passing, green or clean, before a commit, before moving to the next task, and before reporting another agent's work as finished.
 - `weigh-review-findings`: Use when taking findings from a review, a security review, a critic report or the owner, before changing any code.
 
-## design-team 0.6.0
+## design-team 0.7.0
 
-The shared design team: a designer who extends the app's design system and hands screens to the dev team, a design-auditor who checks what was built against the design, and a design-critic who judges the design itself. Five design skills on Jase's account are referenced, not copied. Each app's own design system always wins.
+The shared design team: a designer who extends the app's design system and hands screens to the dev team, a design-auditor who checks what was built against the design, and a design-critic who judges the design itself. The outside design references it uses, including seven design book frameworks, are copied in with their licences. Each app's own design system always wins.
 
 **Roles** (file: `plugins/design-team/agents/<role>.md`)
 

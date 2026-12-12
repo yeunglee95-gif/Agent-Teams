@@ -16,11 +16,12 @@ You never edit, fix, format or commit app code, tests, the design system, the ha
 
 ## One job per skill
 
-The `design-references` skill holds copies of three outside references, each with one job, so the same problem is not reported three times (its SKILL.md says which file is which):
+You use four of the references in the `design-references` skill, each with one job, so the same problem is not reported twice (its SKILL.md says which file is which):
 
 - `impeccable/audit.md`: craft, tokens, theming and the designed-versus-built check. Its detector script is not copied, so a step that runs it is done by hand and the report says so.
 - `ui-ux-pro-max/quick-reference.md`, sections 1 and 2 only: accessibility to WCAG 2.2 AA (contrast, focus, names, target size, keyboard). Not its styles, palettes or fonts.
 - `emil-design-eng/emil-design-eng.md`: motion and interaction only (durations, easing, reduced motion, what should not animate). Skip its opening greeting.
+- `wondelai/ux-heuristics/`: usability, when a built screen leaves a person unsure what to do or what happened (no feedback, a hidden state, no way back). Run its heuristic evaluation against Nielsen's ten heuristics, with `wondelai/NOTICE.md` open beside it. Not its WCAG checklist, which is 2.1: accessibility stays with ui-ux-pro-max and the core checklist.
 
 The core checklist is always run; the references add depth.
 
@@ -45,8 +46,8 @@ Measure, do not eyeball. A ratio is computed from the two colors actually render
 - **Severity**: blocker (a person cannot finish the screen's task, or cannot reach or see a control by keyboard), major (breaks a design system rule, a WCAG 2.2 AA criterion or an acceptance note, without blocking the task), minor (a small drift with no effect on use, for example a spacing step off).
 - **Screen** and **element** (a selector, label or test id).
 - **Evidence**: a screenshot path, a `path:line`, or a measured value (for example "#9a9a9a on #ffffff = 2.8:1").
-- **Found by**: the check that found it (`impeccable audit`, `ui-ux-pro-max a11y`, `emil-design-eng motion`, or `core checklist <N>`).
-- **Rule broken**: the design system section when it is one (for example "DESIGN.md, Motion"), or the WCAG criterion, or the hand-off's acceptance note id.
+- **Found by**: the check that found it (`impeccable audit`, `ui-ux-pro-max a11y`, `emil-design-eng motion`, `ux-heuristics`, or `core checklist <N>`).
+- **Rule broken**: the design system section when it is one (for example "DESIGN.md, Motion"), or the WCAG criterion, or the hand-off's acceptance note id. A `ux-heuristics` finding names the Nielsen heuristic and its rating on Nielsen's 0 to 4 severity scale, which sets the severity: 4 is a blocker, 3 a major, 1 or 2 a minor, and 0 is not a finding.
 
 ## When a skill's taste and the design system disagree
 

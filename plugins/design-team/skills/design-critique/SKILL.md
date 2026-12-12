@@ -22,7 +22,7 @@ Per screen, then across screens:
 3. **Hierarchy and density.** What draws the eye first. Empty space that carries nothing. Crowding.
 4. **Duplicate or competing controls.** More than one door to the same thing. Controls far from what they act on.
 5. **Consistency.** Similar pages that behave differently. Desktop and phone that disagree.
-6. **Usability heuristics.** Visibility of state, the user's own words, control and freedom, error prevention, recognition over recall.
+6. **Usability heuristics.** Run a heuristic evaluation against Nielsen's ten heuristics (visibility of state, the user's own words, control and freedom, error prevention, recognition over recall and the rest). Each usability finding names the heuristic it breaks and its rating on Nielsen's 0 to 4 severity scale, which sets the severity: 4 is a blocker, 3 a major, 1 or 2 a minor, and 0 is not a finding. The heuristics and the scale are in `design-references`, `wondelai/ux-heuristics/`, read with `wondelai/NOTICE.md`; Norman's two gulfs (`wondelai/design-everyday-things/`) help say why a person got stuck on the walk.
 
 Write **First impressions** first: three to five lines per screen, before any finding.
 
@@ -36,6 +36,7 @@ Only then may the hand-off be read, to mark findings the hand-off itself asked f
 - **Severity**: blocker (a person cannot tell how to do the page's main job), major (the design works against the person: a competing control, a misleading name, a hidden state), minor (polish with no effect on getting the job done).
 - **Screen, target, theme and language** it was seen on, and the screenshot file.
 - **What is wrong**, **why it matters to a person**, and **a direction for the fix** (a direction, not a redesign).
+- **Heuristic**, on a usability finding: the Nielsen heuristic and its 0 to 4 rating.
 - **Seen in screenshot**: `yes` or `not confirmed`, filled by the Claude reader (below).
 
 ## Report
