@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- forge renderer 1.6.2 · master: Agent-Teams plugins/forge/master/forge.html · do not edit a copy; refresh it with `node forge/forge.mjs update` -->
+<!-- forge renderer 1.7.0 · master: Agent-Teams plugins/forge/master/forge.html · do not edit a copy; refresh it with `node forge/forge.mjs update` -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -370,6 +370,33 @@
   table.state .bandtag { display: inline-block; font-size: 12px; color: var(--ink-3); background: var(--panel-2); border-radius: 9999px; padding: 0 8px; margin-left: 6px; vertical-align: 1px; }
   table.state .ref { display: block; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); margin-top: 4px; overflow-wrap: anywhere; }
 
+  /* By stage (1.7): a kanban of work rows by where their code is. Six columns on a wide screen, three below 1000px, one stacked list on a phone. */
+  .views { display: inline-flex; gap: 4px; margin-left: auto; }
+  .panel > header .views + .count { margin-left: 4px; }
+  .kanban { display: grid; gap: 10px; }
+  .kcols { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: start; }
+  .kcol { background: var(--panel-2); border-radius: var(--r-card); padding: 10px; display: grid; gap: 8px; min-width: 0; align-content: start; }
+  .kcol[data-stage="unknown"] { background: transparent; outline: 1px dashed var(--line-2); outline-offset: -1px; }
+  .kcol > header { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }
+  .kcol h3 { font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
+  .kcol[data-stage="live"] h3 { color: var(--pass); }
+  .kcol > header .n { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
+  .kcol .kh { font-size: 12px; color: var(--ink-3); line-height: 1.35; }
+  .kcards { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .kcard { background: var(--panel); border-radius: var(--r-row); padding: 8px 10px; box-shadow: inset 0 0 0 1px var(--line); display: grid; gap: 4px; min-width: 0; font-size: 13px; }
+  .kcard .kt { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 6px; align-items: start; font-weight: 600; line-height: 1.35; }
+  .kcard .kt .sym { margin-top: 3px; }
+  .kcard .kt span { min-width: 0; overflow-wrap: anywhere; }
+  .kcard .km { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 12px; color: var(--ink-3); min-width: 0; }
+  .kcard .km code { color: var(--ink-2); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kcard .km .who { font-size: 11.5px; padding: 1px 7px; }
+  .kcard .kn { font-size: 12px; color: var(--ink-2); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+  .kcard .tag.overdue { justify-self: start; }
+  .kmore { font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); background: none; border: 0; padding: 2px 0 0; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+  .kcol .none { font-size: 12.5px; color: var(--ink-3); }
+  @media (max-width: 1000px) { .kcols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .kcols { grid-template-columns: minmax(0, 1fr); } .kcol.empty .kh { display: none; } }
+
   /* Progress bars */
   .bars { display: grid; gap: 8px; }
   .bar { display: grid; grid-template-columns: 74px minmax(0, 1fr) 60px; gap: 10px; align-items: center; font-size: 13px; }
@@ -466,7 +493,7 @@
 <script>
 (function () {
   'use strict';
-  var RENDERER = '1.4.2';
+  var RENDERER = '1.7.0';
   var STATES = ['needs-you', 'running', 'queued', 'later', 'parked', 'done'];
   var STATE_LABEL = { 'needs-you': 'Needs you', running: 'Running', queued: 'Queued', later: 'Later', parked: 'Parked', done: 'Done' };
   var KIND_LABEL = { decision: 'Your decision', action: 'Your action', look: 'Quick look' };
@@ -703,7 +730,7 @@
     app.appendChild(el('<section class="panel" aria-labelledby="next"><header><h2 id="next">Lined up after</h2><span class="count">' + queuedAll.length + ' lined up</span></header>' + (queued.length ? '<ol class="queue">' + queued.map(qli).join('') + (queuedAll.length > 6 ? '<li><span></span><span class="more">+ ' + (queuedAll.length - 6) + ' more in the state table</span></li>' : '') + '</ol>' : '<p class="empty">Nothing queued.</p>') + '</section>'));
 
     // State table
-    renderTable(app, work, asks);
+    renderTable(app, work, asks, d.forge);
 
     // Goal
     if (d.goal && d.goal.vision) {
@@ -962,7 +989,41 @@
       (cards ? '<div class="desks">' + cards + '</div>' : '<p class="empty">Nothing is running. The build moves only while a session runs; ask in the build chat to start one.</p>') + ladder + '</section>';
   }
 
-  function renderTable(app, work, asks) {
+  // By stage (contract 1.7, OS Flow a-392): every work row as a card in the column of its stage, which forge.mjs stages proves
+  // from git and the deploy runs. A row with no stage is building when it has no merge_ref and is not done; otherwise unknown.
+  var STAGE_ORDER = ['building', 'in-review', 'in-ground', 'on-main', 'live', 'unknown'];
+  var STAGE_LABEL = { building: 'Building', 'in-review': 'In review', 'in-ground': 'In a ground', 'on-main': 'On main', live: 'Live', unknown: 'Unknown' };
+  var STAGE_HINT = { building: 'No branch or commit yet', 'in-review': 'Pushed, not merged anywhere', 'in-ground': 'In an integration branch, not main', 'on-main': 'On main, not deployed yet', live: 'In the newest production deploy', unknown: 'Not proven; the note says why' };
+  var KCAP = 8;
+  var viewPref = null;
+  function stageOf(w) { return STAGE_LABEL[w.stage] ? w.stage : (!w.merge_ref && w.state !== 'done' ? 'building' : 'unknown'); }
+  function shortRef(r) { r = String(r || ''); return /^[0-9a-f]{40}$/i.test(r) ? r.slice(0, 7) : r; }
+  function checkedAgo(iso) {
+    var t = Date.parse(iso || ''); if (isNaN(t)) return 'not checked';
+    var m = Math.max(0, Math.round((Date.now() - t) / 60000));
+    return 'checked ' + (m < 60 ? (m < 2 ? 'just now' : m + ' min ago') : m < 2880 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago');
+  }
+  function kanbanHtml(work) {
+    var cols = {}; STAGE_ORDER.forEach(function (s) { cols[s] = []; });
+    work.forEach(function (w) { cols[stageOf(w)].push(w); });
+    function rank(w) { return w.state === 'done' ? 1 : 0; }
+    return '<div class="kanban hidden"><p class="sub">Where each row\'s code is, proven by <code>forge.mjs stages</code> from git and the deploy runs. A row is done only when it is live.</p><div class="kcols">' +
+      STAGE_ORDER.map(function (s) {
+        var list = cols[s].slice().sort(function (a, b) { var ca = a.closed_on || '', cb = b.closed_on || ''; return rank(a) - rank(b) || (ca < cb ? 1 : ca > cb ? -1 : byOrder(a, b)); });
+        var cards = list.map(function (w, i) {
+          var meta = [whoChip(w), w.area ? '<span>' + esc(w.area) + '</span>' : '', w.merge_ref ? '<code title="' + esc(w.merge_ref) + '">' + esc(shortRef(w.merge_ref)) + '</code>' : '', w.merge_ref ? '<span>' + esc(checkedAgo(w.stage_checked)) + '</span>' : ''].filter(Boolean).join('');
+          return '<li class="kcard' + (i >= KCAP ? ' hidden' : '') + '" data-id="' + esc(w.id) + '"><span class="kt">' + mark(w.state, 12) + '<span><span class="aid">' + esc(w.id) + '</span>' + esc(w.title) + '</span></span>' +
+            (w.state === 'done' && s !== 'live' ? '<span class="tag overdue">Marked done, not live</span>' : '') +
+            (meta ? '<span class="km">' + meta + '</span>' : '') + (w.stage_note && s !== 'live' ? '<span class="kn">' + inline(w.stage_note) + '</span>' : '') + '</li>';
+        }).join('');
+        return '<section class="kcol' + (list.length ? '' : ' empty') + '" data-stage="' + s + '" aria-label="' + esc(STAGE_LABEL[s]) + '"><header><h3>' + esc(STAGE_LABEL[s]) + '</h3><span class="n">' + list.length + '</span></header><p class="kh">' + esc(STAGE_HINT[s]) + '</p>' +
+          (list.length ? '<ol class="kcards">' + cards + '</ol>' + (list.length > KCAP ? '<button class="kmore" type="button">Show ' + (list.length - KCAP) + ' more</button>' : '') : '<p class="none">None</p>') + '</section>';
+      }).join('') + '</div></div>';
+  }
+
+  function renderTable(app, work, asks, forgeV) {
+    var fv = /^1\.(\d+)$/.exec(String(forgeV || ''));
+    var staged = !!fv && +fv[1] >= 7;
     var askById = {}; (asks || []).forEach(function (a) { askById[a.id] = a; });
     var areas = []; work.forEach(function (w) { if (w.area && areas.indexOf(w.area) < 0) areas.push(w.area); });
     work.forEach(function (w) { if (!w.band) w.band = 'unbanded'; });
@@ -971,7 +1032,7 @@
     var openCount = work.length - counts.done;
     var state = { status: 'open', area: 'all', urgent: false, sort: 'priority' };
 
-    var sec = el('<section class="panel" aria-labelledby="st"><header><h2 id="st">State table</h2><span class="count">' + work.length + ' items</span></header><p class="sub">Every piece of work, grouped by band. The Team room and Lined up after are drawn from these rows.</p>' +
+    var sec = el('<section class="panel" aria-labelledby="st"><header><h2 id="st">State table</h2>' + (staged ? '<div class="views chips" role="group" aria-label="View"><button class="chip" type="button" data-view="list" aria-pressed="true">List</button><button class="chip" type="button" data-view="stage" aria-pressed="false">By stage</button></div>' : '') + '<span class="count">' + work.length + ' items</span></header><p class="sub">Every piece of work, grouped by band. The Team room and Lined up after are drawn from these rows.</p>' +
       '<div class="filters"><div class="chips" data-f="status" role="group" aria-label="Status">' +
         '<button class="chip" type="button" data-v="open">Open<span class="n">' + openCount + '</span></button>' +
         STATES.map(function (s) { return '<button class="chip" type="button" data-v="' + s + '">' + mark(s, 12) + esc(STATE_LABEL[s]) + '<span class="n">' + counts[s] + '</span></button>'; }).join('') +
@@ -980,7 +1041,7 @@
       '<div class="chips" data-f="urgent" role="group" aria-label="Urgent only"><button class="chip" type="button" data-v="urgent">Urgent<span class="n">' + work.filter(function (w) { return w.urgent; }).length + '</span></button></div>' +
       '<label>Sort <select><option value="priority">by priority</option><option value="band">by band</option><option value="written">as written</option></select></label>' +
       '<span class="count" aria-live="polite"></span></div>' +
-      '<table class="state" role="table"><thead><tr><th>Work</th><th>State</th><th>Next</th></tr></thead><tbody></tbody></table></section>');
+      '<table class="state" role="table"><thead><tr><th>Work</th><th>State</th><th>Next</th></tr></thead><tbody></tbody></table>' + (staged ? kanbanHtml(work) : '') + '</section>');
     app.appendChild(sec);
     var root = app.lastElementChild;
     var tbody = root.querySelector('tbody'), count = root.querySelector('.filters .count');
@@ -1026,6 +1087,27 @@
     });
     root.querySelector('select').addEventListener('change', function (e) { state.sort = e.target.value; draw(); });
     draw();
+    if (!staged) return;
+    // The view survives a redraw (a database board draws again on every change) and, where storage works, a reload.
+    if (viewPref == null) { try { viewPref = localStorage.getItem('forge-view'); } catch (e) { viewPref = null; } }
+    function setView(v) {
+      viewPref = v === 'stage' ? 'stage' : 'list';
+      var k = viewPref === 'stage';
+      root.querySelector('.filters').classList.toggle('hidden', k);
+      root.querySelector('table.state').classList.toggle('hidden', k);
+      root.querySelector('.kanban').classList.toggle('hidden', !k);
+      root.querySelectorAll('.views .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.view === viewPref)); });
+    }
+    root.querySelector('.views').addEventListener('click', function (e) {
+      var c = e.target.closest('.chip'); if (!c) return;
+      setView(c.dataset.view);
+      try { localStorage.setItem('forge-view', viewPref); } catch (err) { /* storage blocked: the choice lasts this visit */ }
+    });
+    root.querySelector('.kanban').addEventListener('click', function (e) {
+      var b = e.target.closest('.kmore'); if (!b) return;
+      b.parentNode.querySelectorAll('.kcard.hidden').forEach(function (c) { c.classList.remove('hidden'); }); b.remove();
+    });
+    setView(viewPref);
   }
 
   load(function (err, data) {

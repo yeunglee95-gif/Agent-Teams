@@ -15,8 +15,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 
-const RENDERER_VERSION = '1.6.2';
+const RENDERER_VERSION = '1.7.0';
 const MASTER_FILES = ['forge.html', 'forge.schema.json', 'forge.mjs'];
 const PLACEHOLDER = '<script type="application/json" id="forge-data"></script>';
 const MARK_START = '<!-- GENERATED:forge from forge/forge.json by forge/forge.mjs. Do not edit by hand. -->';
@@ -507,6 +508,185 @@ export function whoDecides(d) {
   return { fails, warns };
 }
 
+// Stages (1.7, OS Flow a-392, Jase 2026-12-12): where each work row's code is, proven from git and the deploy runs, never
+// guessed. OS Flow called work done when it merged into a ground (integration) branch; 1,161 commits sat on one ground,
+// never live, and the board could not show it. A row's merge_ref is written by the session; stage, stage_checked and
+// stage_note only by `stages`. Rules in the build spec 5.3d.
+export const STAGES = ['building', 'in-review', 'in-ground', 'on-main', 'live', 'unknown'];
+const PRE_LIVE = ['building', 'in-review', 'in-ground', 'on-main'];
+const STAGE_FIELDS = ['merge_ref', 'stage', 'stage_checked', 'stage_note'];
+const RECHECK = 24 * HOUR; // an unchanged row with a merge_ref is restamped at most once a day, so sync stays small
+const STALE = 7 * 24 * HOUR;
+
+function runCmd(cmd, args, cwd) {
+  const r = spawnSync(cmd, args, { cwd, encoding: 'utf8', timeout: 120000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
+  if (r.error) return { ok: false, code: -1, out: '', err: r.error.code === 'ENOENT' ? `${cmd} not found` : r.error.message };
+  return { ok: r.status === 0, code: r.status, out: (r.stdout || '').trim(), err: (r.stderr || '').trim() };
+}
+// The git and gh calls stages makes, in one object so tests can swap gh for a stub (and git for a repo of their own).
+export function gitIO(cwd) { return { git: (args) => runCmd('git', args, cwd), gh: (args) => runCmd('gh', args, cwd) }; }
+
+const firstLine = (t) => { const l = String(t || '').split('\n').map((x) => x.replace(/^(fatal|error|gh): /, '').trim()).filter(Boolean)[0] || 'no detail'; return l.length > 120 ? l.slice(0, 117) + '...' : l; };
+const isSha = (r) => /^[0-9a-f]{7,40}$/i.test(r);
+const short = (s) => String(s).slice(0, 7);
+const globRe = (p) => new RegExp('^' + p.split('*').map((x) => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$');
+
+// Returns a Map of work id -> { stage, note }. Rows it leaves out are left as they are: a done row with no merge_ref
+// (history from before 1.7) and a done row already proven live.
+export function computeStages(d, io, opts = {}) {
+  const p = d.project || {};
+  const deploy = p.deploy && typeof p.deploy === 'object' ? p.deploy : null;
+  const main = (deploy && deploy.branch) || 'main';
+  const mainRef = `refs/remotes/origin/${main}`;
+  const grounds = Array.isArray(p.grounds) ? p.grounds.filter((g) => typeof g === 'string' && g) : [];
+  const out = new Map();
+  const todo = [];
+  for (const w of d.work || []) {
+    if (!w || !w.id) continue;
+    if (!w.merge_ref) { if (w.state !== 'done') out.set(w.id, { stage: 'building' }); continue; }
+    if (w.state === 'done' && w.stage === 'live') continue;
+    todo.push(w);
+  }
+  if (!todo.length) return out;
+  const git = (...a) => io.git(a);
+  const ok = (r) => r && r.ok;
+  const fetch = opts.fetch !== false;
+  let baseErr = null, groundErr = null;
+  if (fetch) {
+    const r = git('fetch', '--quiet', '--no-tags', 'origin', `+refs/heads/${main}:${mainRef}`);
+    if (!ok(r)) baseErr = `could not fetch origin/${main} (${firstLine(r.err)})`;
+    for (const g of baseErr ? [] : grounds) {
+      const rg = git('fetch', '--quiet', '--no-tags', 'origin', `+refs/heads/${g}:refs/remotes/origin/${g}`);
+      if (!ok(rg) && !/couldn't find remote ref/i.test(rg.err)) groundErr = `could not fetch ground ${g} (${firstLine(rg.err)})`;
+    }
+  }
+  if (!baseErr && !ok(git('rev-parse', '--verify', '--quiet', `${mainRef}^{commit}`))) baseErr = `origin/${main} not found locally; fetch it`;
+  const shallow = !baseErr && git('rev-parse', '--is-shallow-repository').out === 'true';
+  const res = baseErr ? null : git('for-each-ref', '--format=%(refname)', 'refs/remotes/origin/');
+  const groundRefs = !res ? [] : res.out.split('\n').filter((r) => r && r !== mainRef && grounds.some((g) => globRe(`refs/remotes/origin/${g}`).test(r)));
+  const anc = (a, b) => { const r = git('merge-base', '--is-ancestor', a, b); return r.code === 0 ? true : r.code === 1 ? false : null; };
+  const resolve = (ref) => {
+    if (!isSha(ref) && fetch) git('fetch', '--quiet', '--no-tags', 'origin', `+refs/heads/${ref}:refs/remotes/origin/${ref}`); // a deleted branch fails here; the local ref may still say
+    for (const c of isSha(ref) ? [ref] : [`refs/remotes/origin/${ref}`, ref]) { const r = git('rev-parse', '--verify', '--quiet', `${c}^{commit}`); if (ok(r) && r.out) return r.out; }
+    if (/^[0-9a-f]{40}$/i.test(ref) && fetch && ok(git('fetch', '--quiet', '--no-tags', 'origin', ref))) { const r = git('rev-parse', '--verify', '--quiet', `${ref}^{commit}`); if (ok(r) && r.out) return r.out; }
+    return null;
+  };
+  const gh = (pathq) => { const r = io.gh(['api', pathq]); if (!ok(r)) return { err: firstLine(r.err) }; try { return { data: JSON.parse(r.out) }; } catch { return { err: 'gh returned no JSON' }; } };
+  let deployed; // computed once: { head, wf } or { err }
+  const deployRun = () => {
+    if (deployed) return deployed;
+    if (!deploy || !deploy.workflow) return (deployed = { err: 'no project.deploy.workflow, so live cannot be checked' });
+    if (!/^[\w.-]+\/[\w.-]+$/.test(p.repo || '')) return (deployed = { err: 'project.repo is not owner/name, so the deploy runs cannot be read' });
+    let wf = String(deploy.workflow).split('/').pop();
+    if (!/\.ya?ml$/.test(wf) && !/^\d+$/.test(wf)) {
+      const list = gh(`repos/${p.repo}/actions/workflows?per_page=100`);
+      if (list.err) return (deployed = { err: `gh could not list workflows (${list.err}), so live is not checked` });
+      const hit = ((list.data && list.data.workflows) || []).find((x) => x.name === deploy.workflow);
+      if (!hit) return (deployed = { err: `no workflow named ${deploy.workflow} in ${p.repo}` });
+      wf = String(hit.id);
+    }
+    const runs = gh(`repos/${p.repo}/actions/workflows/${wf}/runs?branch=${encodeURIComponent(main)}&status=success&per_page=1`);
+    if (runs.err) return (deployed = { err: `gh could not read the ${deploy.workflow} runs (${runs.err}), so live is not checked` });
+    const run = ((runs.data && runs.data.workflow_runs) || [])[0];
+    if (!run || !run.head_sha) return (deployed = { err: `no successful ${deploy.workflow} run on ${main} yet` });
+    let have = ok(git('rev-parse', '--verify', '--quiet', `${run.head_sha}^{commit}`));
+    if (!have && fetch) have = ok(git('fetch', '--quiet', '--no-tags', 'origin', run.head_sha)) && ok(git('rev-parse', '--verify', '--quiet', `${run.head_sha}^{commit}`));
+    if (!have) return (deployed = { err: `the deployed commit ${short(run.head_sha)} is not in this clone, so live is not checked` });
+    return (deployed = { head: run.head_sha, day: String(run.created_at || run.updated_at || '').slice(0, 10), wf: deploy.workflow });
+  };
+  for (const w of todo) {
+    const ref = String(w.merge_ref);
+    if (baseErr) { out.set(w.id, { stage: 'unknown', note: baseErr }); continue; }
+    const sha = resolve(ref);
+    if (!sha) { out.set(w.id, { stage: 'unknown', note: `merge_ref ${ref} not found locally or on origin` }); continue; }
+    const onMain = anc(sha, mainRef);
+    if (onMain === null) { out.set(w.id, { stage: 'unknown', note: `git could not compare ${short(sha)} with origin/${main}` }); continue; }
+    if (onMain) {
+      const dr = deployRun();
+      if (dr.err) { out.set(w.id, { stage: 'on-main', note: dr.err }); continue; }
+      const inDeploy = anc(sha, dr.head);
+      if (inDeploy === true) out.set(w.id, { stage: 'live', note: `in the ${dr.wf} run of ${short(dr.head)}${dr.day ? ' on ' + dr.day : ''}` });
+      else out.set(w.id, { stage: 'on-main', note: inDeploy === false ? `not in the newest ${dr.wf} run (${short(dr.head)}${dr.day ? ', ' + dr.day : ''})` : `git could not compare with the deployed commit ${short(dr.head)}` });
+      continue;
+    }
+    if (shallow) { out.set(w.id, { stage: 'unknown', note: `shallow clone, so not being on ${main} is unproven; run git fetch --unshallow origin` }); continue; }
+    const inG = groundRefs.filter((r) => anc(sha, r) === true).map((r) => r.replace('refs/remotes/origin/', ''));
+    if (inG.length) { out.set(w.id, { stage: 'in-ground', note: `in ${inG.slice(0, 3).join(', ')}${inG.length > 3 ? ` and ${inG.length - 3} more` : ''}, not on ${main}` }); continue; }
+    if (groundErr) { out.set(w.id, { stage: 'unknown', note: groundErr }); continue; }
+    let note = grounds.length ? `not on ${main} or a ground` : `not on ${main}`;
+    if (!isSha(ref) && /^[\w.-]+\/[\w.-]+$/.test(p.repo || '')) {
+      const pr = gh(`repos/${p.repo}/pulls?head=${p.repo.split('/')[0]}:${ref.replace(/\+/g, '%2B')}&state=open&per_page=1`);
+      if (pr.data && pr.data[0] && pr.data[0].number) note = `PR #${pr.data[0].number} open; ${note}`;
+    }
+    out.set(w.id, { stage: 'in-review', note });
+  }
+  return out;
+}
+
+const stamp = (ms) => new Date(ms + 8 * HOUR).toISOString().slice(0, 19) + '+08:00';
+
+// Writes the results into d.work and returns the ids it changed. An unchanged row keeps its record, except that a row with a
+// merge_ref is restamped once its stage_checked is a day old; a row whose merge_ref was removed goes back to building.
+export function applyStages(d, results, now = Date.now()) {
+  const changed = [];
+  for (const w of d.work || []) {
+    if (!w || !results.has(w.id)) continue;
+    const r = results.get(w.id);
+    const same = w.stage === r.stage && (w.stage_note || '') === (r.note || '');
+    const age = isDateTime(w.stage_checked || '') ? now - Date.parse(w.stage_checked) : Infinity;
+    if (same && (!w.merge_ref || age < RECHECK)) continue;
+    w.stage = r.stage;
+    w.stage_checked = stamp(now);
+    if (r.note) w.stage_note = r.note; else delete w.stage_note;
+    changed.push(w.id);
+  }
+  return changed;
+}
+
+// check's rules for stages (1.7). A board below 1.7 fails only when it uses a stage field, and is otherwise untouched.
+export function stageRules(d, now = Date.now()) {
+  const fails = [], warns = [];
+  const fv = /^1\.(\d+)$/.exec(String(d.forge || ''));
+  const minor = fv ? Number(fv[1]) : Infinity;
+  const p = d.project || {};
+  const work = Array.isArray(d.work) ? d.work : [];
+  if (minor < 7) {
+    const used = ['grounds', 'deploy'].filter((k) => k in p).map((k) => `$.project.${k}`)
+      .concat(work.flatMap((w, i) => (w ? STAGE_FIELDS.filter((k) => k in w).map((k) => `$.work[${i}].${k}`) : [])));
+    if (used.length) fails.push(`${used[0]}: needs contract 1.7 or later; set forge to "1.7" (this file says ${JSON.stringify(d.forge)}) and run update`);
+    return { fails, warns };
+  }
+  const unproven = [], stale = [];
+  work.forEach((w, i) => {
+    if (!w || typeof w !== 'object') return;
+    const at = `$.work[${i}] ${w.id}`;
+    if (w.stage && !w.stage_checked) fails.push(`${at}.stage: no stage_checked, so it was not written by stages; delete it and run node forge/forge.mjs stages`);
+    if (w.stage && !['building', 'unknown'].includes(w.stage) && !w.merge_ref) fails.push(`${at}.stage: ${w.stage} without a merge_ref; set merge_ref and run stages`);
+    if (w.state === 'done') {
+      if (PRE_LIVE.includes(w.stage)) fails.push(`${at}: done but its stage is ${w.stage}; a row is done only when live, so set its state back until stages proves it live`);
+      else if (w.stage !== 'live') unproven.push(w.id);
+    } else if (w.merge_ref) {
+      const t = isDateTime(w.stage_checked || '') ? Date.parse(w.stage_checked) : NaN;
+      if (!(now - t <= STALE)) stale.push(w.id);
+    }
+  });
+  const list = (ids) => ids.slice(0, 8).join(', ') + (ids.length > 8 ? ` and ${ids.length - 8} more` : '');
+  if (unproven.length) warns.push(`$.work: ${unproven.length} done row(s) without a proven stage (${list(unproven)}); give each its merge_ref and run stages, since a row is done only when live`);
+  if (stale.length) warns.push(`$.work: ${list(stale)}: stage_checked missing or older than 7 days on an open row with a merge_ref; run node forge/forge.mjs stages`);
+  return { fails, warns };
+}
+
+// One line per row stages computed, for the command's summary.
+export function stageLines(d, results, changed) {
+  const lines = [];
+  for (const w of d.work || []) {
+    if (!w || !results.has(w.id)) continue;
+    const r = results.get(w.id);
+    lines.push(`${changed.includes(w.id) ? '*' : ' '} ${w.id} ${r.stage.padEnd(9)} ${w.merge_ref ? (isSha(w.merge_ref) ? short(w.merge_ref) : w.merge_ref) : '-'}${r.note ? '  ' + r.note : ''}`);
+  }
+  return lines;
+}
+
 function cmdCheck(ctx) {
   const fails = [], warns = [];
   const { data, text, failures } = validate(ctx);
@@ -527,6 +707,8 @@ function cmdCheck(ctx) {
     }
     const who = whoDecides(data);
     fails.push(...who.fails); warns.push(...who.warns);
+    const st = stageRules(data);
+    fails.push(...st.fails); warns.push(...st.warns);
     for (const line of readBanned(ctx)) {
       const m = /^\/(.+)\/([a-z]*)$/.exec(line);
       let re;
@@ -581,10 +763,26 @@ export function liveRows(d) {
   const out = [];
   for (const a of d.asks || []) if (a && !a.closed) out.push(`ask ${a.id} [${a.priority || '-'}${a.default ? ', default ' + a.default.fires_on : ''}] ${a.title}`);
   for (const m of d.milestones || []) if (m && m.state !== 'done') out.push(`milestone ${m.code} [${m.state}${m.target ? ', target ' + m.target : ''}] ${m.name}`);
-  for (const w of d.work || []) if (w && w.state !== 'done') out.push(`work ${w.id} [${w.state}${w.label ? ': ' + w.label : ''}] ${w.title}`);
+  for (const w of d.work || []) if (w && w.state !== 'done') out.push(`work ${w.id} [${w.state}${w.label ? ': ' + w.label : ''}${w.stage ? ', ' + w.stage : ''}] ${w.title}`);
   return out;
 }
 function cmdRows(ctx) { const d = readJson(ctx.data); liveRows(d).forEach((l) => console.log(l)); console.log(`forge rows: ${liveRows(d).length} live rows; closed asks and done rows are left out`); return 0; }
+
+function cmdStages(ctx, args) {
+  if (refuseInMaster(ctx, 'stages')) return 1;
+  const { failures } = validate(ctx);
+  if (failures.length) { failures.forEach((f) => console.log(`FAIL ${f}`)); console.log('forge stages: refused, validate fails'); return 1; }
+  const data = readJson(ctx.data);
+  const fv = /^1\.(\d+)$/.exec(String(data.forge || ''));
+  if (fv && Number(fv[1]) < 7) { console.log(`FAIL stages needs contract 1.7 or later; set forge to "1.7" (this file says ${JSON.stringify(data.forge)}) and run update`); return 1; }
+  const results = computeStages(data, gitIO(ctx.repoRoot), { fetch: !args.includes('--no-fetch') });
+  const changed = applyStages(data, results);
+  stageLines(data, results, changed).forEach((l) => console.log(l));
+  if (changed.length) fs.writeFileSync(ctx.data, JSON.stringify(data, null, 2) + '\n');
+  const counts = STAGES.map((st) => [st, [...results.values()].filter((r) => r.stage === st).length]).filter(([, n]) => n).map(([st, n]) => `${n} ${st}`).join(', ');
+  console.log(`forge stages: ${results.size} row(s) checked${counts ? ` (${counts})` : ''}; ${changed.length} changed${changed.length ? ` (marked *), written to ${rel(ctx, ctx.data)}` : ''}`);
+  return 0;
+}
 
 function syncPaths(ctx) {
   const dir = path.join(ctx.forgeDir, '.sync');
@@ -752,9 +950,12 @@ const HELP = `forge.mjs: forge/forge.json is the one source for the board and th
                                          overdue defaults, action asks without a guide, a missing build-chat link, and the 1.4
                                          status fields (a desk without a model, an open milestone without a target, no started,
                                          a usage log empty or over 7 days old) and ask text that is not plain (build spec 5.2);
-                                         all of these warn
+                                         all of these warn; on a 1.7 board, a done row whose stage is proven short of live fails
   node forge/forge.mjs touch [who]       set updated to now (+08:00) and updated_by
   node forge/forge.mjs rows              one line per open ask, open milestone and work row not done (the cheap walk)
+  node forge/forge.mjs stages [--no-fetch]   contract 1.7: prove each work row's stage from git and the deploy runs and write
+                                         stage, stage_checked and stage_note into forge.json (build spec 5.3d); run it before sync;
+                                         --no-fetch uses the origin refs already in the clone
   node forge/forge.mjs sync              a database board (project.store "db"): write only the changed records as ArtifactData batches
   node forge/forge.mjs sync --record <doc_id>=<version> ...   record the versions those writes returned
   node forge/forge.mjs update            copy renderer, schema, this script and the /forge skill from the master (FORGE_MASTER)
@@ -771,6 +972,7 @@ function main(argv) {
     case 'touch': return cmdTouch(CTX, args);
     case 'sync': return cmdSync(CTX, args);
     case 'rows': return cmdRows(CTX);
+    case 'stages': return cmdStages(CTX, args);
     case 'update': return cmdUpdate(CTX);
     case 'init': return cmdInit(args);
     case 'help': case '--help': case '-h': console.log(HELP); return 0;

@@ -1,5 +1,5 @@
-// Tests for the Forge's database store (contract 1.5, renderer 1.6.0) and who decides (contract 1.6): node --test forge.test.mjs
-// The sync tests need nothing else; the renderer test needs Playwright and skips without it.
+// Tests for the Forge's database store (contract 1.5, renderer 1.6.0), who decides (contract 1.6) and stages (contract 1.7):
+// node --test forge.test.mjs. The stages tests build a real git repo in a temp folder; the renderer tests need Playwright and skip without it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,7 +7,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { boardDocs, assembleBoard, planSync, recordVersions, liveRows, whoDecides, CHUNK_MAX } from './forge.mjs';
+import { spawnSync } from 'node:child_process';
+import { boardDocs, assembleBoard, planSync, recordVersions, liveRows, whoDecides, CHUNK_MAX, computeStages, applyStages, stageRules, gitIO } from './forge.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const example = () => JSON.parse(fs.readFileSync(path.join(HERE, 'forge.example.json'), 'utf8'));
@@ -178,4 +179,206 @@ test('who decides: warns on a long because and on a recommended option that need
 test('who decides: jase_only on a board below 1.6 fails with the version to set', () => {
   const d = example(); d.forge = '1.5';
   assert.match(whoDecides(d).fails[0], /needs contract 1.6 or later/);
+});
+
+// ---------- stages (contract 1.7) ----------
+const HOUR_MS = 3600000;
+// A real repo: origin (bare) and a clone with main, a ground branch and feature branches, so ancestry is git's, not a mock.
+function fakeRepo() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-stages-'));
+  const git = (cwd, ...a) => {
+    const r = spawnSync('git', ['-c', 'commit.gpgsign=false', '-c', 'push.negotiate=false', '-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd, encoding: 'utf8' });
+    if (r.status) throw new Error(`git ${a.join(' ')}: ${r.stderr}`);
+    return r.stdout.trim();
+  };
+  git(root, 'init', '-q', '--bare', '-b', 'main', 'origin.git');
+  const w = path.join(root, 'work');
+  git(root, 'init', '-q', '-b', 'main', w);
+  git(w, 'remote', 'add', 'origin', path.join(root, 'origin.git'));
+  const commit = (m) => { fs.writeFileSync(path.join(w, 'f.txt'), m); git(w, 'add', '.'); git(w, 'commit', '-q', '-m', m); return git(w, 'rev-parse', 'HEAD'); };
+  const branch = (name, from, msg) => { git(w, 'checkout', '-q', '-b', name, from); const sha = commit(msg); git(w, 'checkout', '-q', 'main'); return sha; };
+  const merge = (into, name) => { git(w, 'checkout', '-q', into); git(w, 'merge', '-q', '--no-ff', '-m', `merge ${name}`, name); const sha = git(w, 'rev-parse', 'HEAD'); git(w, 'checkout', '-q', 'main'); return sha; };
+  commit('init');
+  const shipped = branch('feat/shipped', 'main', 'shipped');
+  merge('main', 'feat/shipped');
+  const deployed = git(w, 'rev-parse', 'main'); // the deploy ran here
+  branch('feat/merged', 'main', 'merged after the deploy');
+  const mergedSha = merge('main', 'feat/merged');
+  git(w, 'branch', 'm2/integrate-a', 'main');
+  branch('feat/ground', 'main', 'in the ground');
+  merge('m2/integrate-a', 'feat/ground');
+  branch('feat/review', 'main', 'waiting for review');
+  git(w, 'push', '-q', 'origin', 'main', 'm2/integrate-a', 'feat/shipped', 'feat/merged', 'feat/ground', 'feat/review');
+  return { root, dir: w, deployed, shipped, mergedSha };
+}
+
+function stageBoard() {
+  const d = example();
+  d.forge = '1.7';
+  d.project.grounds = ['m2/integrate-*'];
+  d.project.deploy = { workflow: 'deploy.yml', branch: 'main' };
+  for (const w of d.work) { delete w.merge_ref; delete w.stage; delete w.stage_checked; delete w.stage_note; }
+  const set = (id, ref) => { d.work.find((w) => w.id === id).merge_ref = ref; };
+  set('w-002', 'feat/review'); set('w-003', 'feat/ground'); set('w-005', 'feat/merged'); set('w-007', 'feat/no-such-branch');
+  return d;
+}
+const ghStub = (repo, calls = []) => (args) => {
+  calls.push(args.join(' '));
+  if (/\/actions\/workflows\/deploy\.yml\/runs\?branch=main&status=success&per_page=1$/.test(args[1])) return { ok: true, code: 0, out: JSON.stringify({ workflow_runs: [{ head_sha: repo.deployed, run_number: 12, created_at: '2026-12-11T10:00:00Z' }] }), err: '' };
+  if (/\/pulls\?head=.*feat\/review/.test(args[1])) return { ok: true, code: 0, out: JSON.stringify([{ number: 41 }]), err: '' };
+  if (/\/pulls\?/.test(args[1])) return { ok: true, code: 0, out: '[]', err: '' };
+  return { ok: false, code: 1, out: '', err: 'unexpected call' };
+};
+
+test('stages: a real repo puts each row in the stage git and the deploy run prove', () => {
+  const repo = fakeRepo();
+  const d = stageBoard();
+  d.work.find((w) => w.id === 'w-001').merge_ref = repo.shipped; // a done row, by commit SHA
+  d.work.find((w) => w.id === 'w-001').stage = 'on-main'; // last checked before the deploy
+  const calls = [];
+  const res = computeStages(d, { ...gitIO(repo.dir), gh: ghStub(repo, calls) });
+  const st = (id) => res.get(id);
+  assert.equal(st('w-001').stage, 'live');
+  assert.equal(st('w-005').stage, 'on-main', 'merged after the deployed commit');
+  assert.match(st('w-005').note, /not in the newest deploy\.yml run/);
+  assert.equal(st('w-003').stage, 'in-ground');
+  assert.match(st('w-003').note, /m2\/integrate-a/);
+  assert.equal(st('w-002').stage, 'in-review');
+  assert.match(st('w-002').note, /PR #41 open/);
+  assert.equal(st('w-007').stage, 'unknown');
+  assert.match(st('w-007').note, /not found/);
+  assert.equal(st('w-006').stage, 'building', 'no merge_ref');
+  assert.equal(res.has('w-011'), false, 'a done row with no merge_ref is left alone');
+  assert.ok(calls.some((c) => c === 'api repos/yeunglee95-gif/example-app/actions/workflows/deploy.yml/runs?branch=main&status=success&per_page=1'), calls.join('\n'));
+});
+
+test('stages: without gh, without deploy config or without the network it never upgrades on assumption', () => {
+  const repo = fakeRepo();
+  const noGh = () => ({ ok: false, code: -1, out: '', err: 'gh not found' });
+  let d = stageBoard(); d.work.find((w) => w.id === 'w-001').merge_ref = repo.shipped;
+  let res = computeStages(d, { ...gitIO(repo.dir), gh: noGh });
+  assert.equal(res.get('w-001').stage, 'on-main');
+  assert.match(res.get('w-001').note, /gh not found/);
+  assert.equal(res.get('w-002').stage, 'in-review', 'git alone proves in-review');
+  d = stageBoard(); d.work.find((w) => w.id === 'w-001').merge_ref = repo.shipped; delete d.project.deploy;
+  res = computeStages(d, { ...gitIO(repo.dir), gh: ghStub(repo) });
+  assert.equal(res.get('w-001').stage, 'on-main');
+  assert.match(res.get('w-001').note, /no project\.deploy/);
+  spawnSync('git', ['remote', 'set-url', 'origin', path.join(repo.root, 'gone.git')], { cwd: repo.dir });
+  d = stageBoard();
+  res = computeStages(d, { ...gitIO(repo.dir), gh: ghStub(repo) });
+  for (const id of ['w-002', 'w-003', 'w-005']) { assert.equal(res.get(id).stage, 'unknown', id); assert.match(res.get(id).note, /could not fetch/); }
+  assert.equal(res.get('w-006').stage, 'building', 'a row with no merge_ref needs no network');
+});
+
+test('stages: applyStages writes stage, stage_checked and stage_note, and a rerun the same day changes nothing', () => {
+  const d = stageBoard();
+  const res = new Map([['w-002', { stage: 'in-review', note: 'PR #41 open' }], ['w-006', { stage: 'building' }]]);
+  const t0 = Date.parse('2026-12-12T09:00:00+08:00');
+  assert.deepEqual(applyStages(d, res, t0).sort(), ['w-002', 'w-006']);
+  const w2 = d.work.find((w) => w.id === 'w-002');
+  assert.equal(w2.stage, 'in-review'); assert.equal(w2.stage_note, 'PR #41 open'); assert.equal(w2.stage_checked, '2026-12-12T09:00:00+08:00');
+  assert.deepEqual(applyStages(d, res, t0 + 3 * HOUR_MS), []);
+  assert.deepEqual(applyStages(d, res, t0 + 25 * HOUR_MS), ['w-002'], 'a row with a merge_ref is restamped after a day; a building row is not');
+  assert.deepEqual(applyStages(d, new Map([['w-002', { stage: 'in-ground', note: 'in m2/integrate-a' }]]), t0 + 26 * HOUR_MS), ['w-002']);
+});
+
+test('stages: a stage change makes sync rewrite only the chunk holding that row', () => {
+  const d = stageBoard();
+  d.work = d.work.concat(many(200, (i) => ({ id: `w-${300 + i}`, title: `t${i}`, state: 'queued', band: 'pipeline' })));
+  applyStages(d, new Map(d.work.map((w) => [w.id, { stage: 'building' }])), Date.parse('2026-12-12T09:00:00+08:00'));
+  let state = { docs: {} };
+  let plan = planSync(boardDocs(d), state);
+  state = recordVersions(state, plan, Object.fromEntries(plan.writes.map((w) => [w.id, 1])));
+  const target = d.work.find((w) => w.id === 'w-350');
+  target.merge_ref = 'feat/x';
+  applyStages(d, new Map([['w-350', { stage: 'in-review' }]]), Date.parse('2026-12-12T10:00:00+08:00'));
+  plan = planSync(boardDocs(d), state);
+  assert.equal(plan.writes.length, 1);
+  assert.ok(plan.writes[0].id.startsWith('work-'));
+  assert.ok(plan.writes[0].body.items.some((w) => w.id === 'w-350'));
+});
+
+test('stages check: a done row on a proven non-live stage fails; unknown or missing warns; a stale check warns', () => {
+  const now = Date.parse('2026-12-12T09:00:00+08:00');
+  const d = stageBoard();
+  const done = d.work.find((w) => w.id === 'w-001');
+  Object.assign(done, { merge_ref: 'feat/a', stage: 'in-ground', stage_checked: '2026-12-12T08:00:00+08:00' });
+  let r = stageRules(d, now);
+  assert.equal(r.fails.length, 1);
+  assert.match(r.fails[0], /w-001: done but its stage is in-ground/);
+  done.stage = 'live';
+  r = stageRules(d, now);
+  assert.equal(r.fails.length, 0);
+  assert.ok(r.warns.some((w) => /done row\(s\) without a proven stage/.test(w)), 'other done rows have no stage');
+  for (const w of d.work) if (w.state === 'done') Object.assign(w, { merge_ref: w.merge_ref || 'feat/z', stage: 'live', stage_checked: '2026-12-12T08:00:00+08:00' });
+  Object.assign(d.work.find((w) => w.id === 'w-002'), { merge_ref: 'feat/review', stage: 'in-review', stage_checked: '2026-12-01T08:00:00+08:00' });
+  r = stageRules(d, now);
+  assert.deepEqual(r.fails, []);
+  assert.equal(r.warns.length, 1);
+  assert.match(r.warns[0], /w-002.*older than 7 days/);
+  done.stage = 'unknown';
+  assert.ok(stageRules(d, now).warns.some((w) => /w-001/.test(w)));
+});
+
+test('stages check: a board below 1.7 fails on a stage field and is otherwise untouched; a hand-written stage fails', () => {
+  const d = example(); d.forge = '1.6';
+  for (const w of d.work) { delete w.merge_ref; delete w.stage; delete w.stage_checked; delete w.stage_note; }
+  delete d.project.grounds; delete d.project.deploy;
+  assert.deepEqual(stageRules(d), { fails: [], warns: [] });
+  d.work[1].merge_ref = 'feat/a';
+  assert.match(stageRules(d).fails[0], /needs contract 1.7 or later; set forge to "1.7"/);
+  const e = stageBoard();
+  e.work.find((w) => w.id === 'w-005').stage = 'live';
+  assert.ok(stageRules(e).fails.some((f) => /w-005.*stage_checked/.test(f)), 'a stage without stage_checked was not written by stages');
+});
+
+test('the renderer shows a 1.7 board as a kanban by stage, for embedded and database boards', async (t) => {
+  let chromium;
+  try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch { t.skip('playwright not installed'); return; }
+  const html = fs.readFileSync(path.join(HERE, 'forge.html'), 'utf8');
+  const PH = '<script type="application/json" id="forge-data"></script>';
+  const d = example();
+  assert.equal(d.forge, '1.7');
+  const want = (w) => w.stage || (!w.merge_ref && w.state !== 'done' ? 'building' : 'unknown');
+  const docs = [...boardDocs(d)].map(([id, body]) => ({ id, body }));
+  const shell = JSON.stringify({ forge: d.forge, project: { name: d.project.name, store: 'db' } });
+  const stub = `<script>window.claude = { use: (n) => Promise.resolve(n === 'db' ? { collection: (c) => ({ onSnapshot: (next) => { setTimeout(() => next({ docs: window.__DOCS.map((x) => ({ id: x.id, exists: true, data: () => x.body, metadata: { fromCache: false } })), metadata: { fromCache: false } }), 20); return () => {}; } }) } : null) }; window.__DOCS = ${JSON.stringify(docs)};</script>`;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'forge-kanban-'));
+  fs.writeFileSync(path.join(dir, 'db.html'), html.replace(PH, stub + PH.replace('></script>', `>${shell}</script>`)));
+  fs.writeFileSync(path.join(dir, 'inline.html'), html.replace(PH, PH.replace('></script>', `>${JSON.stringify(d)}</script>`)));
+  const b = await chromium.launch();
+  try {
+    for (const f of ['inline.html', 'db.html']) {
+      for (const width of [1280, 390]) {
+        const p = await b.newPage({ viewport: { width, height: 900 } });
+        const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+        await p.goto('file://' + path.join(dir, f));
+        await p.waitForSelector('#st', { timeout: 5000 });
+        assert.equal(await p.isVisible('table.state'), true, 'the list shows first');
+        await p.click('button[data-view="stage"]');
+        assert.equal(await p.isVisible('table.state'), false, `${f}: the list hides`);
+        const cols = await p.$$eval('.kanban .kcol', (cs) => cs.map((c) => ({ stage: c.dataset.stage, ids: [...c.querySelectorAll('.kcard')].map((k) => k.dataset.id) })));
+        assert.deepEqual(cols.map((c) => c.stage), ['building', 'in-review', 'in-ground', 'on-main', 'live', 'unknown']);
+        for (const c of cols) for (const id of c.ids) assert.equal(want(d.work.find((w) => w.id === id)), c.stage, `${f}: ${id} in ${c.stage}`);
+        assert.equal(cols.reduce((n, c) => n + c.ids.length, 0), d.work.length, `${f}: every row is a card`);
+        for (const s of ['in-review', 'in-ground', 'on-main', 'live', 'unknown']) assert.ok(cols.find((c) => c.stage === s).ids.length, `${f}: the example fills ${s}`);
+        const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        assert.ok(over <= 0, `${f} at ${width}px: no sideways scroll (${over}px)`);
+        await p.click('button[data-view="list"]');
+        assert.equal(await p.isVisible('table.state'), true);
+        assert.deepEqual(errs, [], f);
+        await p.close();
+      }
+    }
+    const old = example(); old.forge = '1.6';
+    for (const w of old.work) { delete w.merge_ref; delete w.stage; delete w.stage_checked; delete w.stage_note; }
+    delete old.project.grounds; delete old.project.deploy;
+    fs.writeFileSync(path.join(dir, 'old.html'), html.replace(PH, PH.replace('></script>', `>${JSON.stringify(old)}</script>`)));
+    const p = await b.newPage();
+    await p.goto('file://' + path.join(dir, 'old.html'));
+    await p.waitForSelector('#st', { timeout: 5000 });
+    assert.equal(await p.$('button[data-view="stage"]'), null, 'a board below 1.7 has no stage toggle');
+    await p.close();
+  } finally { await b.close(); }
 });

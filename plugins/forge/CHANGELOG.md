@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0 (2026-12-12)
+
+- Contract 1.7 and renderer 1.7.0: the board shows where each work row's code is, proven from git and the deploy runs (Jase 2026-12-12, OS Flow a-392). OS Flow called work done when it merged into a ground branch; 1,161 commits sat on ground A, never live, and the board could not show it.
+- A work row carries `merge_ref` (its branch, then the commit it merged as). `node forge/forge.mjs stages` writes `stage` (building, in-review, in-ground, on-main, live or unknown), `stage_checked` and `stage_note`, using `project.grounds` and `project.deploy`. Nothing is upgraded on assumption: without `gh` or deploy config an on-main row stays on-main with a note, and anything unproven is unknown with the reason. Rules in the build spec 5.3d.
+- `check` fails a done row whose stage is short of live, and a stage not written by `stages`. It warns on done rows with no proven stage and on an open row whose stage is over 7 days old. Boards below 1.7 are untouched.
+- The state table gets a List and By stage toggle on a 1.7 board: a kanban with one column per stage, stacked into one list on a phone.
+- The skill: set `merge_ref` when a row's code is pushed and when it merges, run `stages` before `build` and `sync` at each move, never write a stage by hand, and mark a row done only when it is live.
+- Moving to it: `update`, set `forge` to `"1.7"`, add `project.grounds` and `project.deploy`, give open rows their `merge_ref`, then `stages`, `check`, `build` and `sync`.
+- Tests: 23 pass, 7 of them new for stages, including one on a real temporary git repo and a render of the kanban.
+
 ## 0.5.0 (2026-12-05)
 
 - Contract 1.6 and renderer 1.6.2: an open decision ask says why only Jase can decide it (OS Flow brief 2026-11-29, Jase 2026-12-05). `jase_only: {category, because}`, with category `red`, `money`, `outward`, `irreversible`, `lowered-bar` or `reserved`; the board shows the because as Why only you. `check` fails a 1.6 board's open decision ask without it and warns on an older one, so old boards pass until they move to 1.6. It warns when the recommended option says `needs_jase: false`. On OS Flow sessions had opened asks for a designer's picks and a release choice that were theirs to take.
