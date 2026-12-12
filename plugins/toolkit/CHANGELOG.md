@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 (2026-12-12)
+
+- Added `team-guide`, the front door to Agent Teams (Jase, 2026-12-12): when a person has not named a skill, it asks up to three questions in their language, picks from a catalog generated from the plugins, falls back to `find-skills`, and logs what helped or failed to the team's skill log. Portable: name and description only, so it works in Claude, Codex and Antigravity. Written by this team.
+
 ## 0.6.1 (2026-11-26)
 
 - `orchestrator` picks each worker's model from the dev team's loop page, Model routing, instead of leaving each project to route on its own (Jase, 2026-11-26).
