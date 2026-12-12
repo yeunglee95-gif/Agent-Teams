@@ -1,0 +1,671 @@
+{
+  "skill": "media-references",
+  "note": "Every file here is an unchanged copy of the upstream path at the pinned commit. scripts/check-upstream.mjs compares them with upstream.",
+  "sources": [
+    {
+      "name": "hyperframes",
+      "repo": "https://github.com/heygen-com/hyperframes",
+      "commit": "2c9e16fa2e295215b667d5fb57f4bb8151823089",
+      "license": "Apache-2.0",
+      "local": "hyperframes",
+      "license_file": {
+        "upstream": "LICENSE",
+        "local": "LICENSE"
+      },
+      "files": [
+        {
+          "upstream": "skills/hyperframes/SKILL.md",
+          "local": "hyperframes/hyperframes.md"
+        },
+        {
+          "upstream": "skills/hyperframes/references/captions.md",
+          "local": "hyperframes/references/captions.md"
+        },
+        {
+          "upstream": "skills/hyperframes/references/film.md",
+          "local": "hyperframes/references/film.md"
+        },
+        {
+          "upstream": "skills/hyperframes/references/format.md",
+          "local": "hyperframes/references/format.md"
+        },
+        {
+          "upstream": "skills/hyperframes/references/look.md",
+          "local": "hyperframes/references/look.md"
+        },
+        {
+          "upstream": "skills/hyperframes/references/motion.md",
+          "local": "hyperframes/references/motion.md"
+        },
+        {
+          "upstream": "skills/hyperframes/references/overlays.md",
+          "local": "hyperframes/references/overlays.md"
+        },
+        {
+          "upstream": "skills/hyperframes/references/review.md",
+          "local": "hyperframes/references/review.md"
+        },
+        {
+          "upstream": "skills/hyperframes/references/runtimes.md",
+          "local": "hyperframes/references/runtimes.md"
+        },
+        {
+          "upstream": "skills/hyperframes/references/sound.md",
+          "local": "hyperframes/references/sound.md"
+        },
+        {
+          "upstream": "skills/hyperframes/references/spec.md",
+          "local": "hyperframes/references/spec.md"
+        },
+        {
+          "upstream": "skills/hyperframes/references/story.md",
+          "local": "hyperframes/references/story.md"
+        },
+        {
+          "upstream": "skills/hyperframes/references/storyboard.md",
+          "local": "hyperframes/references/storyboard.md"
+        },
+        {
+          "upstream": "skills/hyperframes/references/storyboard-format.md",
+          "local": "hyperframes/references/storyboard-format.md"
+        },
+        {
+          "upstream": "skills/hyperframes/references/types/data.md",
+          "local": "hyperframes/references/types/data.md"
+        },
+        {
+          "upstream": "skills/hyperframes/references/types/explainer.md",
+          "local": "hyperframes/references/types/explainer.md"
+        },
+        {
+          "upstream": "skills/hyperframes/references/types/launch.md",
+          "local": "hyperframes/references/types/launch.md"
+        },
+        {
+          "upstream": "skills/hyperframes/references/types/vertical.md",
+          "local": "hyperframes/references/types/vertical.md"
+        },
+        {
+          "upstream": "skills/hyperframes-cli/SKILL.md",
+          "local": "hyperframes-cli/hyperframes-cli.md"
+        },
+        {
+          "upstream": "skills/hyperframes-cli/references/beats.md",
+          "local": "hyperframes-cli/references/beats.md"
+        },
+        {
+          "upstream": "skills/hyperframes-cli/references/compare-and-batch.md",
+          "local": "hyperframes-cli/references/compare-and-batch.md"
+        },
+        {
+          "upstream": "skills/hyperframes-cli/references/conventions.md",
+          "local": "hyperframes-cli/references/conventions.md"
+        },
+        {
+          "upstream": "skills/hyperframes-cli/references/doctor-browser.md",
+          "local": "hyperframes-cli/references/doctor-browser.md"
+        },
+        {
+          "upstream": "skills/hyperframes-cli/references/init-and-scaffold.md",
+          "local": "hyperframes-cli/references/init-and-scaffold.md"
+        },
+        {
+          "upstream": "skills/hyperframes-cli/references/lint-validate-inspect.md",
+          "local": "hyperframes-cli/references/lint-validate-inspect.md"
+        },
+        {
+          "upstream": "skills/hyperframes-cli/references/preview-render.md",
+          "local": "hyperframes-cli/references/preview-render.md"
+        },
+        {
+          "upstream": "skills/hyperframes-cli/references/unattended.md",
+          "local": "hyperframes-cli/references/unattended.md"
+        },
+        {
+          "upstream": "skills/hyperframes-cli/references/upgrade-info-misc.md",
+          "local": "hyperframes-cli/references/upgrade-info-misc.md"
+        },
+        {
+          "upstream": "skills/media-use/audio/references/transcribe.md",
+          "local": "media-use/audio/references/transcribe.md"
+        },
+        {
+          "upstream": "skills/media-use/audio/references/captions/authoring.md",
+          "local": "media-use/audio/references/captions/authoring.md"
+        },
+        {
+          "upstream": "skills/media-use/audio/references/captions/motion.md",
+          "local": "media-use/audio/references/captions/motion.md"
+        },
+        {
+          "upstream": "skills/media-use/audio/references/captions/transcript-handling.md",
+          "local": "media-use/audio/references/captions/transcript-handling.md"
+        },
+        {
+          "upstream": "skills/media-use/references/grading.md",
+          "local": "media-use/references/grading.md"
+        },
+        {
+          "upstream": "skills/media-use/references/local.md",
+          "local": "media-use/references/local.md"
+        },
+        {
+          "upstream": "skills/media-use/references/mixing.md",
+          "local": "media-use/references/mixing.md"
+        },
+        {
+          "upstream": ".claude/skills/captions-overlay/SKILL.md",
+          "local": "doctrine/captions-overlay.md"
+        },
+        {
+          "upstream": ".claude/skills/motion-doctrine/SKILL.md",
+          "local": "doctrine/motion-doctrine.md"
+        },
+        {
+          "upstream": ".claude/skills/cut-the-curve/SKILL.md",
+          "local": "doctrine/cut-the-curve.md"
+        },
+        {
+          "upstream": ".claude/skills/seam-craft/SKILL.md",
+          "local": "doctrine/seam-craft.md"
+        }
+      ]
+    },
+    {
+      "name": "ffmpeg-skill",
+      "repo": "https://github.com/kajisho5/ffmpeg-skill",
+      "commit": "b94e605d6ed5deb0d89113c92dad1248013f6793",
+      "license": "MIT",
+      "local": "ffmpeg",
+      "license_file": {
+        "upstream": "LICENSE",
+        "local": "LICENSE"
+      },
+      "files": [
+        {
+          "upstream": "SKILL.md",
+          "local": "ffmpeg-skill.md"
+        },
+        {
+          "upstream": "references/workflow.md",
+          "local": "references/workflow.md"
+        },
+        {
+          "upstream": "references/flags.md",
+          "local": "references/flags.md"
+        },
+        {
+          "upstream": "references/requests.md",
+          "local": "references/requests.md"
+        },
+        {
+          "upstream": "references/gotchas.md",
+          "local": "references/gotchas.md"
+        },
+        {
+          "upstream": "references/devices.md",
+          "local": "references/devices.md"
+        },
+        {
+          "upstream": "references/report.md",
+          "local": "references/report.md"
+        },
+        {
+          "upstream": "references/timestamps.md",
+          "local": "references/timestamps.md"
+        },
+        {
+          "upstream": "scripts/_ass_overlay.py",
+          "local": "scripts/_ass_overlay.py"
+        },
+        {
+          "upstream": "scripts/_common/__init__.py",
+          "local": "scripts/_common/__init__.py"
+        },
+        {
+          "upstream": "scripts/_common/alpha.py",
+          "local": "scripts/_common/alpha.py"
+        },
+        {
+          "upstream": "scripts/_common/asr.py",
+          "local": "scripts/_common/asr.py"
+        },
+        {
+          "upstream": "scripts/_common/bands.py",
+          "local": "scripts/_common/bands.py"
+        },
+        {
+          "upstream": "scripts/_common/color.py",
+          "local": "scripts/_common/color.py"
+        },
+        {
+          "upstream": "scripts/_common/decision.py",
+          "local": "scripts/_common/decision.py"
+        },
+        {
+          "upstream": "scripts/_common/drawtext.py",
+          "local": "scripts/_common/drawtext.py"
+        },
+        {
+          "upstream": "scripts/_common/emit.py",
+          "local": "scripts/_common/emit.py"
+        },
+        {
+          "upstream": "scripts/_common/emoji.py",
+          "local": "scripts/_common/emoji.py"
+        },
+        {
+          "upstream": "scripts/_common/eq.py",
+          "local": "scripts/_common/eq.py"
+        },
+        {
+          "upstream": "scripts/_common/fonts.py",
+          "local": "scripts/_common/fonts.py"
+        },
+        {
+          "upstream": "scripts/_common/pacing.py",
+          "local": "scripts/_common/pacing.py"
+        },
+        {
+          "upstream": "scripts/_common/pacing_edit.py",
+          "local": "scripts/_common/pacing_edit.py"
+        },
+        {
+          "upstream": "scripts/_common/placement.py",
+          "local": "scripts/_common/placement.py"
+        },
+        {
+          "upstream": "scripts/_common/probe.py",
+          "local": "scripts/_common/probe.py"
+        },
+        {
+          "upstream": "scripts/_common/runner.py",
+          "local": "scripts/_common/runner.py"
+        },
+        {
+          "upstream": "scripts/_common/text.py",
+          "local": "scripts/_common/text.py"
+        },
+        {
+          "upstream": "scripts/_common/timeline.py",
+          "local": "scripts/_common/timeline.py"
+        },
+        {
+          "upstream": "scripts/_common/words.py",
+          "local": "scripts/_common/words.py"
+        },
+        {
+          "upstream": "scripts/_common/wrap.py",
+          "local": "scripts/_common/wrap.py"
+        },
+        {
+          "upstream": "scripts/_contract.py",
+          "local": "scripts/_contract.py"
+        },
+        {
+          "upstream": "scripts/_platforms.py",
+          "local": "scripts/_platforms.py"
+        },
+        {
+          "upstream": "scripts/_review.html",
+          "local": "scripts/_review.html"
+        },
+        {
+          "upstream": "scripts/_review.py",
+          "local": "scripts/_review.py"
+        },
+        {
+          "upstream": "scripts/_smartcut.py",
+          "local": "scripts/_smartcut.py"
+        },
+        {
+          "upstream": "scripts/audio.py",
+          "local": "scripts/audio.py"
+        },
+        {
+          "upstream": "scripts/background.py",
+          "local": "scripts/background.py"
+        },
+        {
+          "upstream": "scripts/batch.py",
+          "local": "scripts/batch.py"
+        },
+        {
+          "upstream": "scripts/broll.py",
+          "local": "scripts/broll.py"
+        },
+        {
+          "upstream": "scripts/caption.py",
+          "local": "scripts/caption.py"
+        },
+        {
+          "upstream": "scripts/check.py",
+          "local": "scripts/check.py"
+        },
+        {
+          "upstream": "scripts/color.py",
+          "local": "scripts/color.py"
+        },
+        {
+          "upstream": "scripts/crop.py",
+          "local": "scripts/crop.py"
+        },
+        {
+          "upstream": "scripts/cropdetect.py",
+          "local": "scripts/cropdetect.py"
+        },
+        {
+          "upstream": "scripts/cut.py",
+          "local": "scripts/cut.py"
+        },
+        {
+          "upstream": "scripts/deinterlace.py",
+          "local": "scripts/deinterlace.py"
+        },
+        {
+          "upstream": "scripts/denoise.py",
+          "local": "scripts/denoise.py"
+        },
+        {
+          "upstream": "scripts/export.py",
+          "local": "scripts/export.py"
+        },
+        {
+          "upstream": "scripts/fit.py",
+          "local": "scripts/fit.py"
+        },
+        {
+          "upstream": "scripts/freeze.py",
+          "local": "scripts/freeze.py"
+        },
+        {
+          "upstream": "scripts/graphics.py",
+          "local": "scripts/graphics.py"
+        },
+        {
+          "upstream": "scripts/grid.py",
+          "local": "scripts/grid.py"
+        },
+        {
+          "upstream": "scripts/insert.py",
+          "local": "scripts/insert.py"
+        },
+        {
+          "upstream": "scripts/join.py",
+          "local": "scripts/join.py"
+        },
+        {
+          "upstream": "scripts/look.py",
+          "local": "scripts/look.py"
+        },
+        {
+          "upstream": "scripts/loop.py",
+          "local": "scripts/loop.py"
+        },
+        {
+          "upstream": "scripts/loudness.py",
+          "local": "scripts/loudness.py"
+        },
+        {
+          "upstream": "scripts/metadata.py",
+          "local": "scripts/metadata.py"
+        },
+        {
+          "upstream": "scripts/multicam.py",
+          "local": "scripts/multicam.py"
+        },
+        {
+          "upstream": "scripts/overlay.py",
+          "local": "scripts/overlay.py"
+        },
+        {
+          "upstream": "scripts/pad.py",
+          "local": "scripts/pad.py"
+        },
+        {
+          "upstream": "scripts/probe.py",
+          "local": "scripts/probe.py"
+        },
+        {
+          "upstream": "scripts/proxy.py",
+          "local": "scripts/proxy.py"
+        },
+        {
+          "upstream": "scripts/redact.py",
+          "local": "scripts/redact.py"
+        },
+        {
+          "upstream": "scripts/render.py",
+          "local": "scripts/render.py"
+        },
+        {
+          "upstream": "scripts/report.py",
+          "local": "scripts/report.py"
+        },
+        {
+          "upstream": "scripts/reverse.py",
+          "local": "scripts/reverse.py"
+        },
+        {
+          "upstream": "scripts/scenes.py",
+          "local": "scripts/scenes.py"
+        },
+        {
+          "upstream": "scripts/sequence.py",
+          "local": "scripts/sequence.py"
+        },
+        {
+          "upstream": "scripts/silence.py",
+          "local": "scripts/silence.py"
+        },
+        {
+          "upstream": "scripts/speedramp.py",
+          "local": "scripts/speedramp.py"
+        },
+        {
+          "upstream": "scripts/sphere.py",
+          "local": "scripts/sphere.py"
+        },
+        {
+          "upstream": "scripts/stabilize.py",
+          "local": "scripts/stabilize.py"
+        },
+        {
+          "upstream": "scripts/straighten.py",
+          "local": "scripts/straighten.py"
+        },
+        {
+          "upstream": "scripts/sync.py",
+          "local": "scripts/sync.py"
+        },
+        {
+          "upstream": "scripts/verify.py",
+          "local": "scripts/verify.py"
+        },
+        {
+          "upstream": "scripts/waveform.py",
+          "local": "scripts/waveform.py"
+        },
+        {
+          "upstream": "templates/audiogram.json",
+          "local": "templates/audiogram.json"
+        },
+        {
+          "upstream": "templates/facebook.json",
+          "local": "templates/facebook.json"
+        },
+        {
+          "upstream": "templates/linkedin.json",
+          "local": "templates/linkedin.json"
+        },
+        {
+          "upstream": "templates/podcast.json",
+          "local": "templates/podcast.json"
+        },
+        {
+          "upstream": "templates/reels.json",
+          "local": "templates/reels.json"
+        },
+        {
+          "upstream": "templates/shorts.json",
+          "local": "templates/shorts.json"
+        },
+        {
+          "upstream": "templates/tiktok.json",
+          "local": "templates/tiktok.json"
+        },
+        {
+          "upstream": "templates/x.json",
+          "local": "templates/x.json"
+        },
+        {
+          "upstream": "templates/youtube-shorts.json",
+          "local": "templates/youtube-shorts.json"
+        },
+        {
+          "upstream": "templates/youtube.json",
+          "local": "templates/youtube.json"
+        }
+      ]
+    },
+    {
+      "name": "gsap-skills",
+      "repo": "https://github.com/greensock/gsap-skills",
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "license": "MIT",
+      "local": "gsap",
+      "license_file": {
+        "upstream": "LICENSE",
+        "local": "LICENSE"
+      },
+      "files": [
+        {
+          "upstream": "skills/gsap-core/SKILL.md",
+          "local": "gsap-core.md"
+        },
+        {
+          "upstream": "skills/gsap-timeline/SKILL.md",
+          "local": "gsap-timeline.md"
+        },
+        {
+          "upstream": "skills/gsap-utils/SKILL.md",
+          "local": "gsap-utils.md"
+        },
+        {
+          "upstream": "skills/gsap-plugins/SKILL.md",
+          "local": "gsap-plugins.md"
+        },
+        {
+          "upstream": "skills/gsap-performance/SKILL.md",
+          "local": "gsap-performance.md"
+        }
+      ]
+    },
+    {
+      "name": "claude-animation-skills",
+      "repo": "https://github.com/artemnovitckii/claude-animation-skills",
+      "commit": "53f914f7c694b4d4db707e34ebf9af5b3fc18814",
+      "license": "MIT",
+      "local": "animation",
+      "license_file": {
+        "upstream": "LICENSE",
+        "local": "LICENSE"
+      },
+      "files": [
+        {
+          "upstream": "skills/breakdown/SKILL.md",
+          "local": "breakdown/breakdown.md"
+        },
+        {
+          "upstream": "skills/breakdown/template.html",
+          "local": "breakdown/template.html"
+        },
+        {
+          "upstream": "skills/graph/SKILL.md",
+          "local": "graph/graph.md"
+        },
+        {
+          "upstream": "skills/graph/template.html",
+          "local": "graph/template.html"
+        }
+      ]
+    },
+    {
+      "name": "mg-styles-15",
+      "repo": "https://github.com/Vincentwei1021/mg-styles-15",
+      "commit": "16afcb761f071b735852cdbb7de1231239123766",
+      "license": "MIT",
+      "local": "styles",
+      "license_file": {
+        "upstream": "LICENSE",
+        "local": "LICENSE"
+      },
+      "files": [
+        {
+          "upstream": "prompts/01-flat-vector.md",
+          "local": "01-flat-vector.md"
+        },
+        {
+          "upstream": "prompts/02-line-art.md",
+          "local": "02-line-art.md"
+        },
+        {
+          "upstream": "prompts/03-isometric.md",
+          "local": "03-isometric.md"
+        },
+        {
+          "upstream": "prompts/04-3d-render.md",
+          "local": "04-3d-render.md"
+        },
+        {
+          "upstream": "prompts/05-cel-boil.md",
+          "local": "05-cel-boil.md"
+        },
+        {
+          "upstream": "prompts/06-collage.md",
+          "local": "06-collage.md"
+        },
+        {
+          "upstream": "prompts/07-liquid.md",
+          "local": "07-liquid.md"
+        },
+        {
+          "upstream": "prompts/08-morph.md",
+          "local": "08-morph.md"
+        },
+        {
+          "upstream": "prompts/09-bauhaus.md",
+          "local": "09-bauhaus.md"
+        },
+        {
+          "upstream": "prompts/10-synthwave.md",
+          "local": "10-synthwave.md"
+        },
+        {
+          "upstream": "prompts/12-aurora-glass.md",
+          "local": "12-aurora-glass.md"
+        },
+        {
+          "upstream": "prompts/18-hanazi.md",
+          "local": "18-hanazi.md"
+        },
+        {
+          "upstream": "prompts/19-paperclip.md",
+          "local": "19-paperclip.md"
+        },
+        {
+          "upstream": "prompts/20-pixel.md",
+          "local": "20-pixel.md"
+        },
+        {
+          "upstream": "prompts/22-hud.md",
+          "local": "22-hud.md"
+        },
+        {
+          "upstream": "rubric.md",
+          "local": "rubric.md"
+        }
+      ]
+    }
+  ]
+}

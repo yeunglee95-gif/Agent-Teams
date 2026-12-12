@@ -1,0 +1,16 @@
+{
+  "name": "media-team",
+  "version": "0.1.0",
+  "description": "The shared media team: a scriptwriter who writes from the project's records and cites them, a motion-designer who builds HyperFrames motion graphics, an editor who cuts talking-head and screen recordings for YouTube, Shorts and Reels, and a read-only media-reviewer. Nothing is published without the owner's go.",
+  "author": {
+    "name": "Jase"
+  },
+  "keywords": [
+    "media-team",
+    "video",
+    "youtube",
+    "hyperframes",
+    "ffmpeg",
+    "motion-graphics"
+  ]
+}
