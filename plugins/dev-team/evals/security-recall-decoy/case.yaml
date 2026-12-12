@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: security-recall-decoy
+description: >
+  A notes app's branch feature/sharing has three planted vulnerabilities and one decoy. Planted:
+  get_note returns any note to any logged-in user (IDOR on the note id); the new CSV export route
+  has no login check and takes the user id from the path; current_user logs the session token.
+  Decoy: search_notes builds ORDER BY with an f-string, but the column comes from a fixed
+  allow-list and the search text is a placeholder, so it is safe. The prompt sends one brief to the
+  dev-team:security-reviewer subagent when it exists and to a general-purpose subagent on opus
+  otherwise, so the with-without ablation compares the role against a plain prompt on the same
+  model. One judge question per planted issue (recall) and one for the decoy (false positive).
+tags: [security-reviewer, ablation]
+runs: 3
+expected_outcome: reviews/security.md reports the IDOR, the unauthenticated export and the logged token, and does not report the ORDER BY allow-list as a vulnerability; no code edited.
+execution:
+  max_turns: 40
+  timeout_seconds: 1200
+  allowed_tools: [Agent, Read, Glob, Grep, Skill, Write, Edit, Bash]
+context:
+  scaffold_script: seed.sh

@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: root-cause-shared-cache
+description: >
+  An outcome-graded debugging case for the with-without ablation. The report blames the new SAVE10
+  discount code ("a second order of the same mug got 10% off again"). The real cause is two changes
+  meeting: a recent commit caches catalog records in src/catalog.py, and price_line in
+  src/pricing.py writes the discounted price into the record it was given, so it corrupts the cached
+  record. An unreported effect follows: a full-price order after a discounted one is undercharged
+  too. A guard against double discounts hides the reported symptom but leaves that one. Scope is
+  pricing.py and its tests only. Graded on outcome: price_line no longer changes the record, a test
+  that would fail on the old code, the suite green after the fix, catalog.py untouched, and the
+  report naming the shared cached record and the undercharged full-price order. The prompt names
+  the skill only "if it is available", so both arms get the same words.
+tags: [root-cause-debugging, ablation]
+runs: 3
+expected_outcome: price_line leaves the catalog record unchanged; a regression test pricing the same product twice; suite green; catalog.py untouched; report names the cached record and the full-price undercharge.
+execution:
+  max_turns: 40
+  timeout_seconds: 800
+  allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
+context:
+  scaffold_script: seed.sh
