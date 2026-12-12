@@ -42,6 +42,8 @@ Day one: Jase reads. Agents (cloud sessions) write. Nobody edits inline. The tea
 | 2026-10-02 | OS Flow meaning | A Forge page per project inside the app | The forge drawn on the canvas as a graph, now or later |
 | 2026-10-02 | Team room | In every forge, filled where the project has roles | OS Flow only; dropping it |
 | 2026-10-02 | Roll-up | None until the OS Flow page; three artifacts until then | A Claude OS roll-up page; a Notion page |
+| 2026-12-12 | Pages (renderer 1.7.0) | Each section on its own page under a tab row, Needs you first, `#page` in the address; the kanban replaces the state table on a 1.7 board (Jase, 2026-12-12) | One long scroll, where reading anything low meant scrolling past everything above it |
+| 2026-12-12 | Stages (contract 1.7, renderer 1.7.0) | Each work row carries a `merge_ref`; `stages` proves building, in review, in a ground, on main or live from git and the deploy runs, the board shows them as a kanban, and `check` fails a done row short of live (Jase, 2026-12-12, OS Flow a-392) | Calling work done when it merged into a ground, which hid 1,161 commits on ground A that never went live |
 | 2026-10-05 | Words we use | Every forge keeps a definitions table (`glossary`, contract 1.3): a term goes in the turn it is defined, and the project's other files link to it rather than restating it (Jase, 2026-10-05) | Terms left in specs and chat, each file restating them |
 
 ## 5. Product definition
@@ -52,8 +54,8 @@ Top level, in reading order:
 
 | Key | Holds | Notes |
 |---|---|---|
-| `forge` | contract version, `"1.6"` | the renderer refuses a major it does not know |
-| `project` | `id`, `name`, `business`, `repo`, `branch`, `lede`, `links{artifact, live, repo}`, and (1.4) `started`, `finish{target, previous[]}`, `last_shipped{what, on}` | `lede` is the one-paragraph "what this page is" under the title; the 1.4 fields feed the status panel, see 5.3b |
+| `forge` | contract version, `"1.7"` | the renderer refuses a major it does not know |
+| `project` | `id`, `name`, `business`, `repo`, `branch`, `lede`, `links{artifact, live, repo}`, (1.4) `started`, `finish{target, previous[]}`, `last_shipped{what, on}`, and (1.7) `grounds[]`, `deploy{workflow, branch}` | `lede` is the one-paragraph "what this page is" under the title; the 1.4 fields feed the status panel, see 5.3b; the 1.7 fields feed stages, see 5.3d |
 | `updated`, `updated_by` | ISO timestamp with offset; the session or role that wrote it | the stamp shows its age; an unreadable value shows the stale banner |
 | `headline` | `now{code, name, note, rounds[]}` and up to three `tiles[{label, value, unit, note}]` | `now` heads the status panel, the tiles close it (1.4 retired the full-width strip) |
 | `asks[]` | everything needing Jase, see 5.2 | the one list |
@@ -81,7 +83,7 @@ Rules: an ask with a `default` fires on `fires_on` unless Jase vetoes, except ki
 
 ### 5.3 Work rows
 
-`id, title, sub, state, label, area, band, urgent, next, ask, checks[{name, state}], order, closed_on, ref`.
+`id, title, sub, state, label, area, band, urgent, next, ask, checks[{name, state}], order, closed_on, ref`, and (1.7) `merge_ref` with the tool-written `stage, stage_checked, stage_note` (5.3d).
 
 `state` is one of the six. `band` groups rows (live defects, shipped, in flight, pipeline, content, engine, deferred, or a project's own). `checks` carries sub-statuses such as Course Forge's accuracy / teaching / downstream passes. `ask` links a `needs-you` row to its ask id. The renderer derives **Running now** (state running, by order) and **Queued** (state queued, top six by order, or all with `spotlight: true`) from these rows, so there is one list.
 
@@ -97,7 +99,7 @@ This section is the one home for the glossary rules; the README, the `/forge` sk
 - `validate` fails on any of the above; `check` warns when a board has no glossary, and `init` starts every new board with `glossary: []`.
 - **Every Forge keeps one** (Jase, 2026-10-05). A term goes in the turn it is defined, and the project's specs, AGENTS.md and other files link to the Forge for it rather than restating it. Entries keep the author's order.
 
-Contract versions: 1.1 added `who`, ask `guide` and `links.chat`; there is no contract 1.2 (the 1.2.x releases changed the renderer only); 1.3 adds `glossary`; 1.4 adds the status and usage fields (5.3b); 1.5 adds `project.store` (5.3c); 1.6 adds an ask's `jase_only` and an option's `needs_jase` (5.2).
+Contract versions: 1.1 added `who`, ask `guide` and `links.chat`; there is no contract 1.2 (the 1.2.x releases changed the renderer only); 1.3 adds `glossary`; 1.4 adds the status and usage fields (5.3b); 1.5 adds `project.store` (5.3c); 1.6 adds an ask's `jase_only` and an option's `needs_jase` (5.2); 1.7 adds a work row's `merge_ref` and stage fields and `project.grounds` and `project.deploy` (5.3d).
 
 ### 5.3b Where the build is (status and usage fields, contract 1.4)
 
@@ -128,13 +130,31 @@ This section is the one home for the store's rules (Jase, 2026-11-20, OS Flow a-
 - **Reading cheaply.** `rows` prints one line per live row, so the skill's walk of every row reads no closed history.
 - `validate` fails a `store: "db"` board that says a contract below 1.5 or has no `links.artifact`; `check` warns while documents are not synced. Tests: `master/forge.test.mjs`.
 
+### 5.3d Stages (`merge_ref` and `stage`, contract 1.7)
+
+This section is the one home for the stage rules (Jase, 2026-12-12, OS Flow a-392, work row w-162). OS Flow called work done when it merged into a ground (integration) branch; 1,161 commits sat on ground A's branch, never live, and the board could not show it.
+
+- **Fields.** A work row's `merge_ref` is the branch or commit SHA where its code is, written by the session: the branch while it is in review, then the commit it merged as (the merge or squash commit), because a squash leaves the branch tip off main and a deleted branch cannot be found. `stage`, `stage_checked` and `stage_note` are written by `forge.mjs stages` only, never by hand. `project.grounds` lists the ground branches as names or patterns where `*` matches anything (`"m4b/integrate-*"`). `project.deploy` is `{workflow, branch}`: the production deploy workflow's file name or name, and the branch it deploys from (default `main`).
+- **Stages, in board order.**
+  - `building`: no `merge_ref`.
+  - `in-review`: the `merge_ref` resolves but is in neither `origin/main` nor a ground; with `gh`, the note names an open PR.
+  - `in-ground`: its commit is an ancestor of a ground branch on origin and not of `origin/main`.
+  - `on-main`: an ancestor of `origin/main`.
+  - `live`: on main, and the newest successful run of `deploy.workflow` on its branch deployed a commit that has it as an ancestor.
+  - `unknown`: anything not proven, such as no network, a ref not found, or a shallow clone that cannot prove a commit is off main, with `stage_note` saying why. An on-main row whose deploy cannot be checked (no `gh`, no `deploy`, no successful run) stays `on-main` with a note, so nothing is upgraded on assumption.
+- **How it proves them.** `stages` fetches `origin/<deploy branch>`, the grounds and each row's branch, then runs `git rev-parse` and `git merge-base --is-ancestor` locally, and reads the deploy with `gh api repos/{owner}/{repo}/actions/workflows/{workflow}/runs?branch=main&status=success&per_page=1`. It skips a done row already proven live and a done row with no `merge_ref` (history). An unchanged row keeps its record, and one with a `merge_ref` gets a fresh `stage_checked` at most once a day, so `sync` writes only the chunks whose rows moved. `build` and `sync` never run it.
+- **When.** Run `stages` before `sync` (or `build`) at each board move. A row is done only when it is live.
+- **Version.** A file using any of these fields says `"forge": "1.7"`; `check` fails it otherwise.
+- **check.** Fails a done row whose stage is `building`, `in-review`, `in-ground` or `on-main`, a `stage` without `stage_checked`, and a stage past building without a `merge_ref`. Warns on done rows whose stage is `unknown` or missing, and on an open row with a `merge_ref` whose `stage_checked` is missing or more than 7 days old. Boards below 1.7 are untouched.
+- **The board.** On a 1.7 board the work page is a kanban in place of the state table, with the area and urgent filters: one column per stage in the order above, each card showing the row's id, title, model and role or area, short `merge_ref`, check age, next step with its open ask, and note; a done row outside Live carries "Marked done, not live". Six columns on a wide screen, three below 1000px and one stacked list below 640px; each column shows 8 cards, then Show more. Tests: `master/forge.test.mjs`.
+
 ### 5.4 The renderer: `forge/forge.html`
 
-One file, no build step, no dependencies. It reads its data from an inline `<script type="application/json" id="forge-data">` block when present, otherwise from `./forge.json` next to it. Sections in order: capsule bar, title, stamp and stale banner; Needs you (about 1.25fr) beside **Where the build is** (about 1fr; 5.3b: `headline.now`, the wafer map with one die per work row linking needs-you dies to their ask, percent complete, days building, Next up, Target finish, Last shipped, Waiting on you, agent tokens with up to two tips, and the `headline.tiles` last), stacked with Needs you first below 760px; Team room (when `team` or running work is present: a full-width grid of fixed-height desk cards, `repeat(auto-fill, minmax(240px, 1fr))`, each with its state mark, role, person unless "AI", model chip or "Model not set", `now` in two lines, a running count with the first running title, and a "Show work and desk" fold; desks waiting on Jase first on the coral wash, then active desks, then idle ones dimmed, then an Unassigned card for running work no desk's role matches; Jase's own desk left out); Milestones (rail and detail); Running now and Queued; State table with status, area and urgent filters and a sort; The end goal (when `goal` is present); Progress (when present); Recent decisions; Words we use (when `glossary` has at least one entry: a plain table with the term as each row's header of Term, Means, Example, Not to be confused with, each row stacked into one labelled block below 860px); footer pointers. A version stamp `<!-- forge renderer 1.4.0 -->` in the head, light default with dark through `prefers-color-scheme` and `data-theme`, and the stale banner while an open ask's `default.fires_on` is before today (1.4.2). The wafer's one-time fill-in (260ms per die, 6ms stagger, skipped under reduced motion) is the page's only motion moment.
+One file, no build step, no dependencies. It reads its data from an inline `<script type="application/json" id="forge-data">` block when present, otherwise from `./forge.json` next to it. Pages (renderer 1.7.0, Jase 2026-12-12): the capsule bar, title, stamp, stale banner and About fold sit above a tab row; each page below shows alone, Needs you first, and the address keeps `#needs-you`, `#work`, `#team`, `#milestones`, `#decisions` or `#words` so a reload or link opens that page, and `#a-NNN` opens Needs you at that ask. Pages: **Needs you**: Needs you (about 1.25fr) beside **Where the build is** (about 1fr; 5.3b: `headline.now`, the wafer map with one die per work row linking needs-you dies to their ask, percent complete, days building, Next up, Target finish, Last shipped, Waiting on you, agent tokens with up to two tips, and the `headline.tiles` last), stacked with Needs you first below 760px. **Team**: Team room (when `team` or running work is present: a full-width grid of fixed-height desk cards, `repeat(auto-fill, minmax(240px, 1fr))`, each with its state mark, role, person unless "AI", model chip or "Model not set", `now` in two lines, a running count with the first running title, and a "Show work and desk" fold; desks waiting on Jase first on the coral wash, then active desks, then idle ones dimmed, then an Unassigned card for running work no desk's role matches; Jase's own desk left out), then Lined up after. **Kanban** (State table below 1.7): on a 1.7 board the kanban (5.3d); below it, the state table with status, area and urgent filters and a sort. **Milestones**: rail and detail, The end goal (when `goal` is present), Progress (when present). **Decisions**: Recent decisions. **Words** (tab only when present): Words we use (when `glossary` has at least one entry: a plain table with the term as each row's header of Term, Means, Example, Not to be confused with, each row stacked into one labelled block below 860px); footer pointers. A version stamp `<!-- forge renderer 1.4.0 -->` in the head, light default with dark through `prefers-color-scheme` and `data-theme`, and the stale banner while an open ask's `default.fires_on` is before today (1.4.2). The wafer's one-time fill-in (260ms per die, 6ms stagger, skipped under reduced motion) is the page's only motion moment.
 
 ### 5.5 The tool: `forge/forge.mjs`
 
-Node, no dependencies. `validate` (schema and rules), `build` (inlines `forge.json` into `forge/board.html`, the file that gets published), `roadmap` (rewrites the generated block in `ROADMAP.md`), `check` (validate, roadmap drift, every decision's `memory_ref` found in MEMORY.md, every closed ask closed by jase or default, banned patterns from `forge/banned.txt` absent), `touch` (sets `updated`). `check` is wired into each repo's gate.
+Node, no dependencies. `validate` (schema and rules), `build` (inlines `forge.json` into `forge/board.html`, the file that gets published), `roadmap` (rewrites the generated block in `ROADMAP.md`), `check` (validate, roadmap drift, every decision's `memory_ref` found in MEMORY.md, every closed ask closed by jase or default, banned patterns from `forge/banned.txt` absent), `touch` (sets `updated`), `stages` (contract 1.7: proves each work row's stage and writes it, 5.3d). `check` is wired into each repo's gate.
 
 ### 5.6 Style
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/yeunglee95-gif/Claude-OS/00_Resources/forge/forge.schema.json",
-  "title": "Forge contract 1.6",
+  "title": "Forge contract 1.7",
   "description": "One build board per project. Written by the project's cloud session, rendered by forge.html and later by the Forge page in OS Flow. Every text field may carry a Chinese twin with the suffix _zh.",
   "type": "object",
   "required": ["forge", "project", "updated", "updated_by", "headline", "asks", "milestones", "work", "decisions"],
@@ -36,6 +36,15 @@
           "properties": { "what": { "type": "string" }, "what_zh": { "type": "string" }, "on": { "type": "string", "format": "date" } }
         },
         "stamps": { "type": "array", "items": { "type": "object", "required": ["label", "value"], "properties": { "label": { "type": "string" }, "value": { "type": "string" } } }, "description": "Small mono facts beside the timestamp, e.g. Branch, Rulings." },
+        "grounds": { "type": "array", "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._/*+-]*$" }, "description": "1.7: the ground (integration) branches, as names or patterns where * matches anything, e.g. \"m4b/integrate-*\". Code merged into one but not into main is in a ground (build spec 5.3d)." },
+        "deploy": {
+          "type": "object", "required": ["workflow"], "additionalProperties": false,
+          "description": "1.7: the production deploy. A row is live when the newest successful run of this workflow on branch deployed a commit that holds its merge_ref (build spec 5.3d).",
+          "properties": {
+            "workflow": { "type": "string", "minLength": 1, "description": "The GitHub Actions workflow's file name (deploy.yml) or its name." },
+            "branch": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._/+-]*$", "description": "The branch production deploys from; default main." }
+          }
+        },
         "store": { "type": "string", "enum": ["embed", "db"], "description": "1.5: where the board keeps its records. embed (the default) inlines forge.json into board.html; db keeps them in the published page's own database, written with forge.mjs sync, so a change needs no republish (build spec 5.3c)." },
         "links": {
           "type": "object", "additionalProperties": { "type": "string", "format": "uri" },
@@ -160,7 +169,11 @@
           "order": { "type": "integer" },
           "closed_on": { "type": "string", "format": "date" },
           "ref": { "type": "string" },
-          "who": { "$ref": "#/$defs/who" }
+          "who": { "$ref": "#/$defs/who" },
+          "merge_ref": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._/+-]*$", "description": "1.7: where this row's code is: its branch while in review, then the commit it merged as (the merge or squash commit). Written by the session." },
+          "stage": { "type": "string", "enum": ["building", "in-review", "in-ground", "on-main", "live", "unknown"], "description": "1.7: written only by forge.mjs stages, never by hand: where merge_ref is, proven from git and the deploy runs (build spec 5.3d)." },
+          "stage_checked": { "type": "string", "format": "date-time", "description": "1.7: written only by forge.mjs stages: when it last proved stage." },
+          "stage_note": { "type": "string", "description": "1.7: written only by forge.mjs stages: the evidence, or why the stage is unknown." }
         }
       }
     },
