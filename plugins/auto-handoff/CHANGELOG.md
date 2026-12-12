@@ -2,6 +2,10 @@
 
 Fork versions only; upstream's own changelog is in `README.md`.
 
+## 0.8.6-fork.7 (2026-12-12)
+
+- After **Where we left off**, the fresh session builds its plan with TaskCreate, where it has the tool: one task per in-flight item and open ask in the brief, plus any the status board adds, marked in progress and completed as it goes. The Claude app's Plan panel then shows what the session will finish before the next handoff (Jase, 2026-12-12, through OS Flow).
+
 ## 0.8.6-fork.6 (2026-12-12)
 
 - The fresh session sends the user the brief's readable page (copied to its scratchpad, where the Claude app can open it; only where the SendUserFile tool exists), then opens its first reply with a **Where we left off** list of at most 6 one-line bullets (in flight, waiting on the user, next), and restates nothing else from the brief (Jase, 2026-12-12, through OS Flow). After a handoff the user can no longer see the earlier replies, so the old "do not restate" line left them with nothing.
