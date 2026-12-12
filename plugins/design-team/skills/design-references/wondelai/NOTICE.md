@@ -1,0 +1,22 @@
+# Notice
+
+The seven folders here are copied unchanged from github.com/wondelai/skills at commit `436074a61568d7805e94607bdedec4a73784a6da` (2026-11-30): `ux-heuristics`, `design-everyday-things`, `microinteractions`, `refactoring-ui`, `web-typography`, `lean-ux` and `design-sprint`. Each folder's `SKILL.md` is renamed after its folder (for example `ux-heuristics/ux-heuristics.md`) so it does not load as a separate skill; every byte, frontmatter included, is as upstream wrote it. The repository's MIT licence, Copyright (c) 2025 Wondel.ai sp. z o.o., is in `LICENSE` beside this file.
+
+## What the licence covers
+
+**MIT covers Wondel's own text only.** Each skill is a paraphrase of a copyrighted book (Krug, *Don't Make Me Think*; Norman, *The Design of Everyday Things*; Saffer, *Microinteractions*; Wathan and Schoger, *Refactoring UI*; Santa Maria, *On Web Typography*; Gothelf and Seiden, *Lean UX*; Knapp, Zeratsky and Kowitz, *Sprint*). Nielsen's ten heuristics are summarised from nngroup.com. Quote the books' ideas with credit to their authors; do not copy these files into anything sold or published as our own method.
+
+**The book links carry Amazon affiliate tags** (`?tag=wondelai00-20`), in the reading list at the end of each skill's main file. They are left as upstream wrote them because the copies stay unchanged. Strip the tag before you pass a link on to anyone.
+
+**Pointers to skills not copied lead nowhere.** The files name other wondelai skills (for example `cro-methodology`, `top-design`, `ios-hig-design`, `lean-startup`, `mom-test`); only the seven above are here, and `skills/REJECTED.md` says why the design ones were left out.
+
+## Corrections to read with the copies
+
+These files are not edited, so read them with the corrections below. Where a correction and the copy disagree, the correction wins, and the app's design system wins over both.
+
+- **WCAG version.** `ux-heuristics/references/wcag-checklist.md` and `refactoring-ui/references/accessibility-depth.md` are WCAG 2.1 AA checklists. The team audits to WCAG 2.2 AA, which adds, among others, 2.5.8 Target Size (Minimum), 24 by 24 CSS px; 2.4.11 Focus Not Obscured (Minimum); 2.5.7 Dragging Movements; 3.2.6 Consistent Help; 3.3.7 Redundant Entry; and 3.3.8 Accessible Authentication (Minimum). WCAG 2.2 also drops 4.1.1 Parsing, which the checklist still lists.
+- **Target sizes.** `ux-heuristics/ux-heuristics.md` ("Minimum 44x44 px touch targets") and several files in `design-everyday-things` and `microinteractions` mix up two different rules. 44 by 44 points is Apple's Human Interface Guidelines (and 44 by 44 CSS px is WCAG's AAA criterion 2.5.5); the WCAG 2.2 AA minimum is 24 by 24 CSS px (2.5.8). Report a target under 24 px as a WCAG finding and one between 24 and 44 px as a platform or comfort note, unless the app's design system sets 44.
+- **Miller's number.** `ux-heuristics/ux-heuristics.md` says "Working memory holds ~7 items" and "Reduce to 7 plus/minus 2 items" for menus and choices. Miller's 1956 paper was about recall of items held in memory, not about how many options a screen may show, and later work puts the working memory span nearer four chunks. A visible menu relies on recognition, not recall, so judge choice overload by the task and by testing, never by a count of seven.
+- **Cognitive walkthrough.** The `ux-heuristics` description promises a "cognitive walkthrough", but the skill never teaches one. A cognitive walkthrough asks, for each step of a task, whether the person will try the right action, notice the control, connect it to their goal and see their progress. For a walk of the running app, use the design-critic's blind walk (`design-critique`) instead.
+- **Scores and the 10-second test.** The "Goal: 10/10" scores at the top of each skill, and their bands, are invented by the skill author, not taken from the books or from research. The same goes for the "10 seconds" discoverability test in `design-everyday-things/design-everyday-things.md`. Do not put these scores or the 10-second rule in a report; report findings with the team's own severities.
+- **Severity labels.** The 0 to 4 scale in `ux-heuristics/ux-heuristics.md` and `references/audit-template.md` follows Nielsen (0 not a problem, 1 cosmetic, 2 minor, 3 major, 4 catastrophe), but `references/nielsen-heuristics.md` labels an example "Minor (1)". Use the scale's numbers: 1 is cosmetic, 2 is minor.

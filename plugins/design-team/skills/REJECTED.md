@@ -16,4 +16,14 @@ All four are skills on Jase's claude.ai account (listed as `anthropic-skills:<na
 
 `ui-ux-pro-max` was set aside on 2026-10-04 for overlapping impeccable. The owner picked it on 2026-10-10 with a fixed job on each role (palettes and font pairings for the designer, WCAG 2.2 checks only for the design-auditor), which answers the overlap.
 
+From github.com/wondelai/skills at `436074a` (MIT), seven design folders were copied on 2026-12-12 (`skills/design-references/wondelai/`). Not taken from it:
+
+| Candidate | Reason | Date |
+|---|---|---|
+| `steve-jobs-design-review` | A persona guessing what one person would say, not a method; Apple's actual principles reach the team through Norman (`design-everyday-things`) and Apple's own Human Interface Guidelines. | 2026-12-12 |
+| `top-design` | Duplicates impeccable's opinions on award-style visual direction, which the app's design system already settles. | 2026-12-12 |
+| `ios-hig-design` | Niche for the team's apps, and Apple's own HIG is the source to read when a native app needs it. | 2026-12-12 |
+| The 14 metaskills (`create-*`, `improve-*`, `grow-*`, `harness-audit`, `remove-technical-debt`, `design-code-architecture`, `architecture-optimization`, `conversion-optimization`) | They chain other skills, keep their own state in a project's `docs/` and tell the agent to run `npx` installs. | 2026-12-12 |
+| The non-design skills (business, marketing, sales, strategy, code and architecture, plus `hooked-ux` and `improve-retention`, which are about habit and retention) | Not a design team job; another team can propose them with its own reason. | 2026-12-12 |
+
 Parts of copied skills left out on 2026-12-06 (the rest is in `skills/design-references/`): design-system's `SKILL.md` body (slide generation and the scripts it runs), `references/tailwind-integration.md` (the apps do not use Tailwind), and its `scripts/`, `data/` (slide catalogues) and `templates/`. None is a job any role has.
