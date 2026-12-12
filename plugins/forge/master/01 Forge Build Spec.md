@@ -136,7 +136,7 @@ This section is the one home for the stage rules (Jase, 2026-12-12, OS Flow a-39
 
 - **Fields.** A work row's `merge_ref` is the branch or commit SHA where its code is, written by the session: the branch while it is in review, then the commit it merged as (the merge or squash commit), because a squash leaves the branch tip off main and a deleted branch cannot be found. `stage`, `stage_checked` and `stage_note` are written by `forge.mjs stages` only, never by hand. `project.grounds` lists the ground branches as names or patterns where `*` matches anything (`"m4b/integrate-*"`). `project.deploy` is `{workflow, branch}`: the production deploy workflow's file name or name, and the branch it deploys from (default `main`).
 - **Stages, in board order.**
-  - `building`: no `merge_ref`.
+  - `building`: no `merge_ref`, and the row is running or needs-you (1.7.1). A queued, later or parked row with no `merge_ref` has no stage.
   - `in-review`: the `merge_ref` resolves but is in neither `origin/main` nor a ground; with `gh`, the note names an open PR.
   - `in-ground`: its commit is an ancestor of a ground branch on origin and not of `origin/main`.
   - `on-main`: an ancestor of `origin/main`.
@@ -146,7 +146,7 @@ This section is the one home for the stage rules (Jase, 2026-12-12, OS Flow a-39
 - **When.** Run `stages` before `sync` (or `build`) at each board move. A row is done only when it is live.
 - **Version.** A file using any of these fields says `"forge": "1.7"`; `check` fails it otherwise.
 - **check.** Fails a done row whose stage is `building`, `in-review`, `in-ground` or `on-main`, a `stage` without `stage_checked`, and a stage past building without a `merge_ref`. Warns on done rows whose stage is `unknown` or missing, and on an open row with a `merge_ref` whose `stage_checked` is missing or more than 7 days old. Boards below 1.7 are untouched.
-- **The board.** On a 1.7 board the work page is a kanban in place of the state table, with the area and urgent filters: one column per stage in the order above, each card showing the row's id, title, model and role or area, short `merge_ref`, check age, next step with its open ask, and note; a done row outside Live carries "Marked done, not live". Six columns on a wide screen, three below 1000px and one stacked list below 640px; each column shows 8 cards, then Show more. Tests: `master/forge.test.mjs`.
+- **The board.** On a 1.7 board the work page is a kanban in place of the state table, with the area and urgent filters: one column per stage in the order above, each card showing the row's id, title, model and role or area, short `merge_ref`, check age, next step with its open ask, and note; a done row outside Live carries "Marked done, not live". Six columns on a wide screen, three below 1000px and one stacked list below 640px; each column shows 8 cards, then Show more. A row with no `merge_ref` is building only while running or needs-you; queued, later and parked rows fold under Not started, and done rows never staged fold under Done before stages, both closed below the board (renderer 1.7.1). "Marked done, not live" shows only on a proven stage short of live. Tests: `master/forge.test.mjs`.
 
 ### 5.4 The renderer: `forge/forge.html`
 

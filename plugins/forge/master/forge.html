@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- forge renderer 1.7.0 · master: Agent-Teams plugins/forge/master/forge.html · do not edit a copy; refresh it with `node forge/forge.mjs update` -->
+<!-- forge renderer 1.7.1 · master: Agent-Teams plugins/forge/master/forge.html · do not edit a copy; refresh it with `node forge/forge.mjs update` -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -405,6 +405,15 @@
   .kcard .kn { font-size: 12px; color: var(--ink-2); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
   .kcard .tag.overdue { justify-self: start; }
   .kmore { font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); background: none; border: 0; padding: 2px 0 0; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+  .kfold { border-top: 1px solid var(--line); padding-top: 10px; }
+  .kfold > summary { display: flex; gap: 6px; align-items: center; font-size: 14px; font-weight: 600; }
+  .kfold > summary .chev { transform: rotate(-90deg); }
+  .kfold[open] > summary .chev { transform: rotate(0deg); }
+  .kfold .kh { font-size: 12.5px; color: var(--ink-3); margin: 6px 0; }
+  .kflist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 16px; font-size: 13px; }
+  .kflist li { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 6px; align-items: start; min-width: 0; }
+  .kflist li .sym { margin-top: 3px; }
+  .kflist li > span { overflow-wrap: anywhere; min-width: 0; }
   .kcol .none { font-size: 12.5px; color: var(--ink-3); }
   @media (max-width: 1000px) { .kcols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 640px) { .kcols { grid-template-columns: minmax(0, 1fr); } .kcol.empty .kh { display: none; } }
@@ -505,7 +514,7 @@
 <script>
 (function () {
   'use strict';
-  var RENDERER = '1.7.0';
+  var RENDERER = '1.7.1';
   var STATES = ['needs-you', 'running', 'queued', 'later', 'parked', 'done'];
   var STATE_LABEL = { 'needs-you': 'Needs you', running: 'Running', queued: 'Queued', later: 'Later', parked: 'Parked', done: 'Done' };
   var KIND_LABEL = { decision: 'Your decision', action: 'Your action', look: 'Quick look' };
@@ -1033,12 +1042,18 @@
   // from git and the deploy runs. A row with no stage is building when it has no merge_ref and is not done; otherwise unknown.
   var STAGE_ORDER = ['building', 'in-review', 'in-ground', 'on-main', 'live', 'unknown'];
   var STAGE_LABEL = { building: 'Building', 'in-review': 'In review', 'in-ground': 'In a ground', 'on-main': 'On main', live: 'Live', unknown: 'Unknown' };
-  var STAGE_HINT = { building: 'No branch or commit yet', 'in-review': 'Pushed, not merged anywhere', 'in-ground': 'In an integration branch, not main', 'on-main': 'On main, not deployed yet', live: 'In the newest production deploy', unknown: 'Not proven; the note says why' };
+  var STAGE_HINT = { building: 'Running, no branch or commit yet', 'in-review': 'Pushed, not merged anywhere', 'in-ground': 'In an integration branch, not main', 'on-main': 'On main, not deployed yet', live: 'In the newest production deploy', unknown: 'Not proven; the note says why' };
   var KCAP = 8;
   // The open page survives a redraw (a database board draws again on every change); the address bar's #page wins on load and on back/forward.
   var pageNow = 'needs-you', showPageNow = null;
   window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (!showPageNow) return; if (/^a-/.test(h)) { var t = document.getElementById(h); if (t) { var dt = t.closest('details'); if (dt) dt.open = true; showPageNow('needs-you'); t.scrollIntoView({ block: 'start' }); } } else if (h) showPageNow(h); });
-  function stageOf(w) { return STAGE_LABEL[w.stage] ? w.stage : (!w.merge_ref && w.state !== 'done' ? 'building' : 'unknown'); }
+  // A row with no merge_ref and no stage was never tracked by stages (renderer 1.7.1, OS Flow 2026-12-12): running work is building,
+  // work not started yet and work done before stages existed fold below the board, so neither buries the real columns.
+  function stageOf(w) {
+    if (w.merge_ref) return STAGE_LABEL[w.stage] ? w.stage : 'unknown';
+    if (w.state === 'done') return STAGE_LABEL[w.stage] ? w.stage : 'done-before';
+    return w.state === 'running' || w.state === 'needs-you' ? 'building' : 'not-started';
+  }
   function shortRef(r) { r = String(r || ''); return /^[0-9a-f]{40}$/i.test(r) ? r.slice(0, 7) : r; }
   function checkedAgo(iso) {
     var t = Date.parse(iso || ''); if (isNaN(t)) return 'not checked';
@@ -1046,8 +1061,14 @@
     return 'checked ' + (m < 60 ? (m < 2 ? 'just now' : m + ' min ago') : m < 2880 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago');
   }
   function kanbanHtml(work, askById) {
-    var cols = {}; STAGE_ORDER.forEach(function (s) { cols[s] = []; });
+    var cols = { 'not-started': [], 'done-before': [] }; STAGE_ORDER.forEach(function (s) { cols[s] = []; });
     work.forEach(function (w) { cols[stageOf(w)].push(w); });
+    function fold(key, label, hint) {
+      var list = cols[key].slice().sort(byOrder);
+      if (!list.length) return '';
+      return '<details class="kfold" data-group="' + key + '"><summary>' + CHEV + '<span>' + esc(label) + ' (' + list.length + ')</span></summary><p class="kh">' + esc(hint) + '</p><ul class="kflist">' +
+        list.map(function (w) { return '<li data-id="' + esc(w.id) + '">' + mark(w.state, 12) + '<span><span class="aid">' + esc(w.id) + '</span>' + esc(w.title) + '</span></li>'; }).join('') + '</ul></details>';
+    }
     function rank(w) { return w.state === 'done' ? 1 : 0; }
     return '<div class="kcols">' +
       STAGE_ORDER.map(function (s) {
@@ -1057,12 +1078,14 @@
           var nx = w.state !== 'done' && (w.next || a) ? '<span class="knext">' + inline(w.next || '') + (a ? ' <a href="#' + esc(a.id) + '">' + esc(a.id) + '</a>' : '') + '</span>' : '';
           var meta = [whoChip(w), w.area ? '<span>' + esc(w.area) + '</span>' : '', w.merge_ref ? '<code title="' + esc(w.merge_ref) + '">' + esc(shortRef(w.merge_ref)) + '</code>' : '', w.merge_ref ? '<span>' + esc(checkedAgo(w.stage_checked)) + '</span>' : ''].filter(Boolean).join('');
           return '<li class="kcard' + (i >= KCAP ? ' hidden' : '') + '" data-id="' + esc(w.id) + '"><span class="kt">' + mark(w.state, 12) + '<span><span class="aid">' + esc(w.id) + '</span>' + esc(w.title) + '</span></span>' +
-            (w.state === 'done' && s !== 'live' ? '<span class="tag overdue">Marked done, not live</span>' : '') +
+            (w.state === 'done' && w.stage && w.stage !== 'live' && w.stage !== 'unknown' ? '<span class="tag overdue">Marked done, not live</span>' : '') +
             (meta ? '<span class="km">' + meta + '</span>' : '') + nx + (w.stage_note && s !== 'live' ? '<span class="kn">' + inline(w.stage_note) + '</span>' : '') + '</li>';
         }).join('');
         return '<section class="kcol' + (list.length ? '' : ' empty') + '" data-stage="' + s + '" aria-label="' + esc(STAGE_LABEL[s]) + '"><header><h3>' + esc(STAGE_LABEL[s]) + '</h3><span class="n">' + list.length + '</span></header><p class="kh">' + esc(STAGE_HINT[s]) + '</p>' +
           (list.length ? '<ol class="kcards">' + cards + '</ol>' + (list.length > KCAP ? '<button class="kmore" type="button">Show ' + (list.length - KCAP) + ' more</button>' : '') : '<p class="none">None</p>') + '</section>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' +
+      fold('not-started', 'Not started', 'Queued, later or parked, with no branch yet. It joins Building when it starts.') +
+      fold('done-before', 'Done before stages', 'Marked done before this board tracked stages, so where its code is was never checked.');
   }
 
   // On a 1.7 board the work page is the kanban, with the area and urgent filters; below 1.7 there are no stages, so it stays the state table.

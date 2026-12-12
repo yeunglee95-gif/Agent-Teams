@@ -247,7 +247,8 @@ test('stages: a real repo puts each row in the stage git and the deploy run prov
   assert.match(st('w-002').note, /PR #41 open/);
   assert.equal(st('w-007').stage, 'unknown');
   assert.match(st('w-007').note, /not found/);
-  assert.equal(st('w-006').stage, 'building', 'no merge_ref');
+  assert.equal(st('w-004').stage, 'building', 'running work with no merge_ref');
+  assert.equal(res.has('w-006'), false, 'queued work with no merge_ref gets no stage');
   assert.equal(res.has('w-011'), false, 'a done row with no merge_ref is left alone');
   assert.ok(calls.some((c) => c === 'api repos/yeunglee95-gif/example-app/actions/workflows/deploy.yml/runs?branch=main&status=success&per_page=1'), calls.join('\n'));
 });
@@ -268,7 +269,19 @@ test('stages: without gh, without deploy config or without the network it never 
   d = stageBoard();
   res = computeStages(d, { ...gitIO(repo.dir), gh: ghStub(repo) });
   for (const id of ['w-002', 'w-003', 'w-005']) { assert.equal(res.get(id).stage, 'unknown', id); assert.match(res.get(id).note, /could not fetch/); }
-  assert.equal(res.get('w-006').stage, 'building', 'a row with no merge_ref needs no network');
+  assert.equal(res.get('w-004').stage, 'building', 'a row with no merge_ref needs no network');
+});
+
+test('stages: work not started loses a building stage an older run wrote, and done work from before stages is left alone', () => {
+  const d = stageBoard();
+  const q = d.work.find((w) => w.id === 'w-006');
+  Object.assign(q, { stage: 'building', stage_checked: '2026-12-12T09:00:00+08:00' });
+  d.work.push({ id: 'w-900', title: 'Shipped in October', state: 'done', band: 'pipeline' });
+  const res = computeStages(d, { git: () => ({ ok: false, err: 'no network' }), gh: () => ({ ok: false, err: 'no gh' }) }, { fetch: false });
+  assert.equal(res.get('w-006').stage, null);
+  assert.equal(res.has('w-900'), false);
+  applyStages(d, res, Date.parse('2026-12-12T10:00:00+08:00'));
+  assert.equal('stage' in q, false); assert.equal('stage_checked' in q, false);
 });
 
 test('stages: applyStages writes stage, stage_checked and stage_note, and a rerun the same day changes nothing', () => {
@@ -340,7 +353,10 @@ test('the renderer splits the board into pages and draws a 1.7 board\'s work as 
   const PH = '<script type="application/json" id="forge-data"></script>';
   const d = example();
   assert.equal(d.forge, '1.7');
-  const want = (w) => w.stage || (!w.merge_ref && w.state !== 'done' ? 'building' : 'unknown');
+  // Both cases from OS Flow's board: done rows from before stages, and queued rows (one still carrying a 1.7.0 building stage).
+  for (let i = 0; i < 3; i++) d.work.push({ id: `w-90${i}`, title: `Old done ${i}`, state: 'done', band: 'pipeline' });
+  d.work.find((w) => w.id === 'w-006').stage = 'building';
+  const want = (w) => w.merge_ref ? (w.stage || 'unknown') : w.state === 'done' ? (w.stage || 'done-before') : (w.state === 'running' || w.state === 'needs-you') ? 'building' : 'not-started';
   const docs = [...boardDocs(d)].map(([id, body]) => ({ id, body }));
   const shell = JSON.stringify({ forge: d.forge, project: { name: d.project.name, store: 'db' } });
   const stub = `<script>window.claude = { use: (n) => Promise.resolve(n === 'db' ? { collection: (c) => ({ onSnapshot: (next) => { setTimeout(() => next({ docs: window.__DOCS.map((x) => ({ id: x.id, exists: true, data: () => x.body, metadata: { fromCache: false } })), metadata: { fromCache: false } }), 20); return () => {}; } }) } : null) }; window.__DOCS = ${JSON.stringify(docs)};</script>`;
@@ -366,7 +382,15 @@ test('the renderer splits the board into pages and draws a 1.7 board\'s work as 
         const cols = await p.$$eval('.kanban .kcol', (cs) => cs.map((c) => ({ stage: c.dataset.stage, ids: [...c.querySelectorAll('.kcard')].map((k) => k.dataset.id) })));
         assert.deepEqual(cols.map((c) => c.stage), ['building', 'in-review', 'in-ground', 'on-main', 'live', 'unknown']);
         for (const c of cols) for (const id of c.ids) assert.equal(want(d.work.find((w) => w.id === id)), c.stage, `${f}: ${id} in ${c.stage}`);
-        assert.equal(cols.reduce((n, c) => n + c.ids.length, 0), d.work.length, `${f}: every row is a card`);
+        const folds = await p.$$eval('.kfold', (fs) => Object.fromEntries(fs.map((x) => [x.dataset.group, [...x.querySelectorAll('li')].map((l) => l.dataset.id)])));
+        for (const [g, ids] of Object.entries(folds)) for (const id of ids) assert.equal(want(d.work.find((w) => w.id === id)), g, `${f}: ${id} folds under ${g}`);
+        assert.deepEqual(folds['done-before'], ['w-900', 'w-901', 'w-902'], `${f}: done before stages folds`);
+        assert.ok(folds['not-started'].includes('w-006'), `${f}: a queued row with a 1.7.0 building stage is not started`);
+        assert.equal(await p.isVisible('.kfold[data-group="done-before"] li'), false, `${f}: the folds start closed`);
+        assert.equal(cols.find((c) => c.stage === 'building').ids.every((id) => ['running', 'needs-you'].includes(d.work.find((w) => w.id === id).state)), true, `${f}: Building holds running work only`);
+        const tagged = await p.$$eval('.kcard', (ks) => ks.filter((k) => k.textContent.includes('Marked done, not live')).map((k) => k.dataset.id));
+        for (const id of tagged) assert.ok(['building', 'in-review', 'in-ground', 'on-main'].includes(d.work.find((w) => w.id === id).stage), `${f}: ${id} tagged only on a proven stage`);
+        assert.equal(cols.reduce((n, c) => n + c.ids.length, 0) + Object.values(folds).flat().length, d.work.length, `${f}: every row is a card or in a fold`);
         for (const s of ['in-review', 'in-ground', 'on-main', 'live', 'unknown']) assert.ok(cols.find((c) => c.stage === s).ids.length, `${f}: the example fills ${s}`);
         const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         assert.ok(over <= 0, `${f} at ${width}px: no sideways scroll (${over}px)`);
