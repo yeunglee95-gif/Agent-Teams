@@ -1,5 +1,10 @@
 # dev-team changelog
 
+## 0.12.3 (2026-12-12)
+
+- Trimmed the security-reviewer and `root-cause-debugging` (Jase, 2026-12-12) after a retest found a plain prompt matched both on outcomes at lower cost (PR #49). The reviewer's checklist is one paragraph; it keeps the evidence rule, the hypotheses section, the coverage line and `SEC` ids. The skill keeps the red command and ranked hypotheses before any source edit, three strikes and no retries, and now asks whether the same cause breaks anything the report did not mention.
+- Evals on 2026-12-12 (Claude Code 2.1.346, judge sonnet, one case at a time, 3 runs): `security-recall-decoy` 3 of 3, `root-cause-red-first` 3 of 3, `root-cause-shared-cache` 2 of 3 (the miss is `report-full-price`, the report not saying full-price orders were also undercharged; before the trim that grader passed 1 of 3).
+
 ## 0.12.2 (2026-12-06)
 
 - The lane owner loads one design skill, the design team's `design-references`, and reads its `design-system/` and `emil-design-eng/` files (design-team 0.6.0). design-system no longer comes from Jase's account, where it never loaded in a cloud session. The `owner-builds-to-handoff` grader for a `design-system` attempt is removed; the `design-references` attempt is still graded.
